@@ -1,0 +1,2 @@
+student_id,session_role,difficulty,mode,session_date,overall_score_shown,perceived_fairness_1_to_5,question_quality_1_to_5,follow_up_realism_1_to_5,focus_warnings_triggered,input_method,latency_acceptable_yes_no,inaccurate_question_ids,what_felt_unfair_or_confusing,suggested_improvements
+student_01,data_scientist,medium,live_mock,YYYY-MM-DD,,4,5,4,1,voice_or_text,yes,,,

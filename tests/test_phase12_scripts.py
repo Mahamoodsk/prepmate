@@ -11,6 +11,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from compute_agreement import compute_agreement_metrics  # noqa: E402
 from export_collection_sheet import export_blind_peer_sheet  # noqa: E402
+from human_annotation_kit import (  # noqa: E402
+    convert_grading_csv_to_jsonl,
+    parse_concept_labels,
+    prepare_grading_sheet,
+)
 from make_splits import create_group_split  # noqa: E402
 from validate_data import load_answers, load_questions  # noqa: E402
 
@@ -84,3 +89,71 @@ def test_group_split_disjoint_and_topic_balanced() -> None:
     # 5 val questions and 5 test questions should span 5 distinct topics each
     assert len({topic_map[q] for q in va}) == 5
     assert len({topic_map[q] for q in te}) == 5
+
+
+def test_human_annotation_kit_roundtrip_all_concept_formats(tmp_path: Path) -> None:
+    questions, _ = load_questions(ROOT / "data" / "processed" / "questions_sde_v1.jsonl")
+    q = questions["sde_os_001"]  # 3 concepts: c1, c2, c3
+    assert parse_concept_labels('{"c1":"covered","c2":"partial","c3":"missing"}', q) == {
+        "c1": "covered",
+        "c2": "partial",
+        "c3": "missing",
+    }
+    assert parse_concept_labels("c1=covered; c2=missing; c3=contradicted", q) == {
+        "c1": "covered",
+        "c2": "missing",
+        "c3": "contradicted",
+    }
+    assert parse_concept_labels("covered, partial, missing", q) == {
+        "c1": "covered",
+        "c2": "partial",
+        "c3": "missing",
+    }
+
+    collection_csv = tmp_path / "collected.csv"
+    with collection_csv.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(
+            fh,
+            fieldnames=["question_id", "contributor_id", "candidate_answer"],
+        )
+        writer.writeheader()
+        writer.writerow(
+            {
+                "question_id": "sde_os_001",
+                "contributor_id": "peer_01",
+                "candidate_answer": (
+                    "Processes have isolated address space while threads share heap memory."
+                ),
+            }
+        )
+        writer.writerow(
+            {"question_id": "sde_dbms_001", "contributor_id": "", "candidate_answer": ""}
+        )
+
+    grading_csv = tmp_path / "grading.csv"
+    n_prepared = prepare_grading_sheet([collection_csv], questions, grading_csv)
+    assert n_prepared == 1
+
+    with grading_csv.open("r", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    assert rows[0]["reference_answer"] == q.reference_answer
+    rows[0]["relevance_label"] = "relevant"
+    rows[0]["concept_labels_json"] = "covered, partial, missing"
+    rows[0]["rubric_relevance"] = "14"
+    rows[0]["rubric_concepts"] = "33"
+    rows[0]["rubric_depth"] = "12"
+    rows[0]["rubric_structure"] = "13"
+    with grading_csv.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    out_jsonl = tmp_path / "answers_human.jsonl"
+    labeled = convert_grading_csv_to_jsonl(grading_csv, questions, out_jsonl)
+    assert len(labeled) == 1
+    assert labeled[0].source_type == "human"
+    assert labeled[0].quality_score == 72.0
+    loaded_ans, errs = load_answers(out_jsonl, questions)
+    assert errs == []
+    assert len(loaded_ans) == 1
+

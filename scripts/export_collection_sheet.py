@@ -133,7 +133,12 @@ def export_blind_peer_sheet(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Export collection and blind peer grading CSVs.")
-    parser.add_argument("questions", type=Path, help="Path to questions JSONL file.")
+    parser.add_argument(
+        "questions",
+        nargs="+",
+        type=Path,
+        help="Path(s) to questions JSONL file(s).",
+    )
     parser.add_argument(
         "--answers",
         type=Path,
@@ -146,18 +151,43 @@ def main() -> int:
         default=Path("data/annotation"),
         help="Output directory for CSV files.",
     )
+    parser.add_argument(
+        "--collection-name",
+        type=str,
+        default="answer_collection_sheet.csv",
+        help="Output filename for the blank answer collection CSV.",
+    )
+    parser.add_argument(
+        "--answers-per-question",
+        type=int,
+        default=3,
+        help="Blank rows generated per question for peer answer collection.",
+    )
     parser.add_argument("--sample-size", type=int, default=60)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
-    questions, q_errors = load_questions(args.questions)
+    questions: dict[str, Question] = {}
+    q_errors: list[str] = []
+    for q_path in args.questions:
+        loaded, errs = load_questions(q_path)
+        q_errors.extend(errs)
+        for qid, q in loaded.items():
+            if qid in questions:
+                q_errors.append(f"{q_path.name}: Duplicate question_id '{qid}'")
+            else:
+                questions[qid] = q
     if q_errors:
         print("\n".join(q_errors), file=sys.stderr)
         return 1
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    collection_csv = args.out_dir / "answer_collection_sheet.csv"
-    n_rows = export_human_collection_csv(questions, collection_csv)
+    collection_csv = args.out_dir / args.collection_name
+    n_rows = export_human_collection_csv(
+        questions,
+        collection_csv,
+        answers_per_question=max(1, args.answers_per_question),
+    )
     print(f"Wrote {n_rows} blank collection rows -> {collection_csv}")
 
     if args.answers is not None:

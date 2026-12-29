@@ -17,10 +17,14 @@ venv/
 artifacts/*
 !artifacts/.gitkeep
 
-# Local dev databases & raw audio/video
+# Local dev databases, private human exports & raw audio/video
 *.db
 *.sqlite3
 data/raw/*.private.*
+data/annotation/*.private.*
+data/annotation/*_completed*.csv
+data/annotation/grading_*.csv
+data/processed/*_private*.jsonl
 *.wav
 *.mp3
 *.mp4

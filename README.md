@@ -24,13 +24,14 @@ PrepMate simulates realistic one-on-one technical mock interviews while keeping 
 - [x] **Phase 1.6** — Relevance classifier (`LogisticRegression` via `GroupKFold` CV) & deterministic structure indicators
 - [x] **Phase 1.7** — Quality score regression (`RandomForest`), OOF stacking, ablations, learning curve, STT-noise robustness, explainability
 - [x] **Phase 1.8** — Untouched test evaluation, error analysis, packaged `PrepMateEvaluator`, [docs/MODEL_CARD.md](docs/MODEL_CARD.md)
-- [ ] **Data Gate** — Collect real human answers across `questions_ds_v2.jsonl`, run 60-row blind peer agreement (`compute_agreement.py`), re-train
+- [ ] **Data Gate** — Collect real human answers across DS/SDE/AI/ML (`data/annotation/`), run 60-row blind peer agreement (`compute_agreement.py`), and re-train (see [docs/STUDENT_PILOT_AND_DATA_GATE.md](docs/STUDENT_PILOT_AND_DATA_GATE.md))
 - [x] **Phase 2.1** — FastAPI auth/catalog/privacy API, PostgreSQL-ready SQLAlchemy schema + seeder, decoupled AI Interview Engine
 - [x] **Phase 2.2** — Live interview session REST + WebSocket APIs, ML evaluator hookup, 5-warning focus events, assessment reports & recommendations
 - [x] **Phase 2.3** — React + TypeScript live interview room, debounced 5-warning Focus Mode & assessment dashboard
 - [x] **Stage 3** — Weak-topic history planning, mid-session adaptive difficulty, spoken TTS, transient voice STT endpoint (`faster-whisper` RAM-only / disclosed browser fallback), speaking-pace & pause indicators
 - [x] **Deployment & Migrations** — Alembic schema migrations (`alembic/`), CPU-only `Dockerfile`, `docker-compose.yml` (PostgreSQL 16 + optional full backend profile), `frontend/vercel.json`, and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 - [x] **Multi-Role Question Banks (146 Questions)** — Added validated original question banks for **SDE** (`27`, 9 topics), **AI Engineer** (`33`, 11 topics), and **ML Engineer** (`30`, 10 topics) alongside **Data Scientist** (`56`, 11 topics). See [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+- [x] **Data Gate & Student Pilot Kit** — Candidate-safe collection CSVs for all 4 roles, `scripts/human_annotation_kit.py` converter/validator, pilot feedback template, and [docs/STUDENT_PILOT_AND_DATA_GATE.md](docs/STUDENT_PILOT_AND_DATA_GATE.md)
 
 ---
 

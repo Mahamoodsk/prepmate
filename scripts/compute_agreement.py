@@ -126,9 +126,21 @@ def main() -> int:
     parser.add_argument("questions", type=Path)
     parser.add_argument("author_answers", type=Path)
     parser.add_argument("peer_csv", type=Path)
+    parser.add_argument(
+        "--extra-questions",
+        action="append",
+        type=Path,
+        default=[],
+        help="Optional extra role question JSONL files.",
+    )
     args = parser.parse_args()
 
-    questions, q_err = load_questions(args.questions)
+    questions: dict[str, Any] = {}
+    q_err: list[str] = []
+    for q_path in [args.questions, *args.extra_questions]:
+        loaded, errs = load_questions(q_path)
+        q_err.extend(errs)
+        questions.update(loaded)
     if q_err:
         print("\n".join(q_err), file=sys.stderr)
         return 1
