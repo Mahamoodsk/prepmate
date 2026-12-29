@@ -44,7 +44,7 @@ PrepMate tracks provenance on every question in `data/processed/` so licensing r
 
 ## 3. Multi-Role Expansion (`source: "original"`)
 
-Generated and schema-validated via [`build_role_question_banks.py`](../scripts/build_role_question_banks.py), giving PrepMate live coverage across all four target technical roles (**146 total unique questions**, **458 expected concepts**):
+Generated and schema-validated via [`build_role_question_banks.py`](../scripts/build_role_question_banks.py), giving PrepMate live coverage across all four target technical roles (**146 total unique questions**, **463 expected concepts**):
 
 * **Software Development Engineer (`questions_sde_v1.jsonl` — 27 questions, 9 topics × 3 difficulties):**
   * `programming_languages`, `data_structures_algorithms`, `oop`, `dbms`, `operating_systems`, `computer_networks`, `problem_solving`, `sql`, `system_design` (`sde_lang_001`–`sde_sys_003`).

@@ -1,0 +1,179 @@
+{
+  "note": "Diagnostic phrasing/retrieval sanity check using each question's own reference answer, off-topic text, and IDK refusal. NOT a real human accuracy benchmark.",
+  "model_version": "ml_eval-v1.1-starter",
+  "elapsed_seconds": 95.11,
+  "summary_by_role": {
+    "ai_engineer": {
+      "question_count": 33,
+      "mean_ref_score": 94.22,
+      "min_ref_score": 71.0,
+      "mean_ref_coverage": 0.824,
+      "min_ref_coverage": 0.5,
+      "concept_status_counts": {
+        "covered": 65,
+        "partial": 36,
+        "missing": 0,
+        "contradicted": 0
+      },
+      "mean_off_topic_score": 11.86,
+      "mean_idk_score": 3.07,
+      "off_topic_misclassified": 0
+    },
+    "ml_engineer": {
+      "question_count": 30,
+      "mean_ref_score": 92.51,
+      "min_ref_score": 70.4,
+      "mean_ref_coverage": 0.8391,
+      "min_ref_coverage": 0.5,
+      "concept_status_counts": {
+        "covered": 63,
+        "partial": 29,
+        "missing": 0,
+        "contradicted": 0
+      },
+      "mean_off_topic_score": 10.92,
+      "mean_idk_score": 2.91,
+      "off_topic_misclassified": 0
+    },
+    "sde": {
+      "question_count": 27,
+      "mean_ref_score": 97.47,
+      "min_ref_score": 96.4,
+      "mean_ref_coverage": 0.9035,
+      "min_ref_coverage": 0.6667,
+      "concept_status_counts": {
+        "covered": 70,
+        "partial": 17,
+        "missing": 0,
+        "contradicted": 0
+      },
+      "mean_off_topic_score": 12.01,
+      "mean_idk_score": 3.43,
+      "off_topic_misclassified": 0
+    }
+  },
+  "flagged_count": 11,
+  "flagged_questions": [
+    {
+      "question_id": "ai_fund_003",
+      "role": "ai_engineer",
+      "topic": "ai_fundamentals",
+      "ref_score": 71.3,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "ai_nn_001",
+      "role": "ai_engineer",
+      "topic": "neural_networks",
+      "ref_score": 71.0,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 11.3,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "ai_llm_002",
+      "role": "ai_engineer",
+      "topic": "llms",
+      "ref_score": 97.1,
+      "ref_coverage": 0.6471,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "ai_vdb_001",
+      "role": "ai_engineer",
+      "topic": "vector_databases",
+      "ref_score": 72.2,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_py_003",
+      "role": "ml_engineer",
+      "topic": "python",
+      "ref_score": 73.2,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_train_002",
+      "role": "ml_engineer",
+      "topic": "model_training",
+      "ref_score": 92.1,
+      "ref_coverage": 0.625,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_dl_001",
+      "role": "ml_engineer",
+      "topic": "deep_learning",
+      "ref_score": 70.4,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 11.0,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_dl_002",
+      "role": "ml_engineer",
+      "topic": "deep_learning",
+      "ref_score": 72.1,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_dep_002",
+      "role": "ml_engineer",
+      "topic": "model_deployment",
+      "ref_score": 91.9,
+      "ref_coverage": 0.6471,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_dep_003",
+      "role": "ml_engineer",
+      "topic": "model_deployment",
+      "ref_score": 70.9,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_sys_001",
+      "role": "ml_engineer",
+      "topic": "ml_system_design",
+      "ref_score": 87.7,
+      "ref_coverage": 0.6471,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.9,
+      "off_topic_relevance": "irrelevant"
+    }
+  ]
+}
