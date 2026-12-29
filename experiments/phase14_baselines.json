@@ -1,0 +1,64 @@
+{
+  "split_evaluated": "val (test untouched)",
+  "n_train_rows": 176,
+  "n_val_rows": 40,
+  "feature_names": [
+    "tfidf_sim_q",
+    "tfidf_sim_ref",
+    "overlap_q",
+    "overlap_ref",
+    "keyword_concept_cov",
+    "log_word_count",
+    "is_idk",
+    "has_negation"
+  ],
+  "relevance_macro_f1": {
+    "majority_class": 0.2564,
+    "tfidf_answer_only_lr": 0.6442,
+    "tfidf_qa_features_lr": 0.8214,
+    "qa_confusion_matrix_labels": [
+      "relevant",
+      "partial",
+      "irrelevant"
+    ],
+    "qa_confusion_matrix": [
+      [
+        25,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
+        0
+      ],
+      [
+        0,
+        4,
+        6
+      ]
+    ]
+  },
+  "concept_coverage_keyword": {
+    "macro_f1_4class": 0.4043,
+    "contradicted_total": 14,
+    "contradicted_caught": 0,
+    "contradicted_recall": 0.0
+  },
+  "quality_score": {
+    "lexical_formula": {
+      "mae": 20.2,
+      "rmse": 25.03,
+      "spearman_rho": 0.8226
+    },
+    "ridge_lexical": {
+      "mae": 19.0,
+      "rmse": 26.74,
+      "spearman_rho": 0.7683
+    },
+    "ridge_adversarial_mean_true": 20.0,
+    "ridge_adversarial_mean_pred": 80.19,
+    "ridge_adversarial_mae": 60.19,
+    "ridge_noisy_stt_mean_delta": 5.06
+  }
+}

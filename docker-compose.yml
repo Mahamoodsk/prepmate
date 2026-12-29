@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: prepmate-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prepmate
+      POSTGRES_USER: prepmate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prepmate_dev_change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prepmate -d prepmate"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: prepmate-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://prepmate:${POSTGRES_PASSWORD:-prepmate_dev_change_me}@postgres:5432/prepmate
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production-dev-only}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      LLM_API_BASE_URL: ${LLM_API_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts
+      - hf_cache:/app/.cache/huggingface
+
+volumes:
+  postgres_data:
+  hf_cache:

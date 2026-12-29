@@ -1,0 +1,24 @@
+# Phase 1.0 — Foundations & Schema Validation (lightweight, 8 GB RAM friendly)
+pydantic>=2.7,<3.0
+pytest>=8.0,<9.0
+ruff>=0.6,<1.0
+
+# Uncomment in later Stage 1 phases as needed:
+# Phase 1.2 (Data validation, splits & agreement metrics):
+pandas>=2.2,<3.0
+numpy>=1.26,<3.0
+scikit-learn>=1.5,<2.0
+#
+# Phase 1.3 (Dual-track NLP preprocessing):
+spacy>=3.7,<4.0
+#
+# Phase 1.5 (Compact semantic similarity & NLI — sized for 8 GB RAM laptops):
+# Install CPU-only torch to avoid ~2.5 GB of unused CUDA wheels:
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu "torch>=2.4"
+sentence-transformers>=3.0,<4.0
+transformers>=4.44,<5.0
+joblib>=1.4,<2.0
+#
+# Phase 1.7 (Optional upgrades beyond scikit-learn GradientBoostingRegressor):
+# xgboost>=2.1
+# shap>=0.46

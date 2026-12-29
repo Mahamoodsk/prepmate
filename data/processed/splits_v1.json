@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "grouping_key": "question_id",
+  "source_answers_file": "data/processed/answers_ds_starter_v1.jsonl",
+  "train_question_ids": [
+    "ds_eda_002",
+    "ds_eda_003",
+    "ds_eda_004",
+    "ds_eval_002",
+    "ds_eval_003",
+    "ds_fe_002",
+    "ds_fe_003",
+    "ds_fe_004",
+    "ds_ml_002",
+    "ds_ml_003",
+    "ds_ml_004",
+    "ds_prob_002",
+    "ds_prob_003",
+    "ds_py_001",
+    "ds_py_002",
+    "ds_py_004",
+    "ds_sql_001",
+    "ds_sql_002",
+    "ds_sql_003",
+    "ds_stat_001",
+    "ds_stat_003",
+    "ds_stat_004"
+  ],
+  "val_question_ids": [
+    "ds_eval_004",
+    "ds_ml_001",
+    "ds_prob_004",
+    "ds_sql_004",
+    "ds_stat_002"
+  ],
+  "test_question_ids": [
+    "ds_eda_001",
+    "ds_eval_001",
+    "ds_fe_001",
+    "ds_prob_001",
+    "ds_py_003"
+  ]
+}

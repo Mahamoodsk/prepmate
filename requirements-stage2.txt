@@ -1,0 +1,15 @@
+# Phase 2.1 — Backend API, Auth & PostgreSQL Schema
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+sqlalchemy>=2.0,<3.0
+alembic>=1.13,<2.0
+psycopg[binary]>=3.2,<4.0
+argon2-cffi>=23.1,<26.0
+PyJWT>=2.9,<3.0
+email-validator>=2.2,<3.0
+httpx>=0.27,<1.0
+python-dotenv>=1.0,<2.0
+python-multipart>=0.0.12,<1.0
+
+# Optional Stage 3 local transient voice STT (CPU int8, ~150 MB RAM):
+# faster-whisper>=1.1,<2.0
