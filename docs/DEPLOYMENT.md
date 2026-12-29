@@ -74,4 +74,4 @@ PYTHONPATH=src .venv/bin/alembic upgrade head
 PYTHONPATH=src .venv/bin/alembic revision --autogenerate -m "describe change"
 ```
 
-> **Note:** On a brand-new database, running `alembic upgrade head` creates all 8 tables; FastAPI's startup lifespan idempotently seeds all 4 roles and the 56 Data Scientist questions from `data/processed/questions_ds_v2.jsonl`.
+> **Note:** On a brand-new database, running `alembic upgrade head` creates all 8 tables; FastAPI's startup lifespan idempotently seeds all 4 roles and **146 questions** (`questions_ds_v2.jsonl`, `questions_sde_v1.jsonl`, `questions_ai_v1.jsonl`, `questions_mle_v1.jsonl`).

@@ -38,4 +38,20 @@ PrepMate tracks provenance on every question in `data/processed/` so licensing r
   * **NLP / Text Classification (`theory.md`):** `ds_nlp_001`, `ds_nlp_002`, `ds_nlp_003`, `ds_nlp_004`
   * **Deep Learning & Optimization (`theory.md`):** `ds_dl_001`, `ds_dl_002`, `ds_dl_003`, `ds_dl_004`
 
-> **Benchmarking Note:** Expanding to 56 questions creates a richer **product question bank** for PrepMate interviews. In Stage 1 ML training, you do **not** have to collect 15 answers for all 56 immediately—you can train/validate on a focused subset (e.g., 32–40 questions) and hold back remaining questions as an unseen transfer test!
+> **Benchmarking Note:** Expanding Data Scientist to 56 questions creates a richer **product question bank** for PrepMate interviews. In Stage 1 ML training, you do **not** have to collect 15 answers for all 56 immediately—you can train/validate on a focused subset (e.g., 32–40 questions) and hold back remaining questions as an unseen transfer test!
+
+---
+
+## 3. Multi-Role Expansion (`source: "original"`)
+
+Generated and schema-validated via [`build_role_question_banks.py`](../scripts/build_role_question_banks.py), giving PrepMate live coverage across all four target technical roles (**146 total unique questions**, **458 expected concepts**):
+
+* **Software Development Engineer (`questions_sde_v1.jsonl` — 27 questions, 9 topics × 3 difficulties):**
+  * `programming_languages`, `data_structures_algorithms`, `oop`, `dbms`, `operating_systems`, `computer_networks`, `problem_solving`, `sql`, `system_design` (`sde_lang_001`–`sde_sys_003`).
+* **AI Engineer (`questions_ai_v1.jsonl` — 33 questions, 11 topics × 3 difficulties):**
+  * `ai_fundamentals`, `machine_learning`, `deep_learning`, `neural_networks`, `nlp`, `llms`, `rag`, `vector_databases`, `prompt_engineering`, `ai_app_development`, `model_deployment` (`ai_fund_001`–`ai_dep_003`).
+* **Machine Learning Engineer (`questions_mle_v1.jsonl` — 30 questions, 10 topics × 3 difficulties):**
+  * `python`, `ml_algorithms`, `feature_engineering`, `model_training`, `model_evaluation`, `deep_learning`, `mlops`, `model_deployment`, `data_pipelines`, `ml_system_design` (`mle_py_001`–`mle_sys_003`).
+
+> **Cross-Role Validation Note:** All 90 new prompts use original conceptual interview wording and atomic NLI-testable `expected_concepts`, with zero question overlap across the 4 role files. Stage 1 ML model training/calibration currently still comes solely from the Data Scientist starter dataset (`answers_ds_starter_v1.jsonl`), so domain-specific human evaluation data for SDE, AI Engineer, and ML Engineer should be collected before quoting role-specific accuracy metrics.
+

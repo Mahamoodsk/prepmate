@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatRoleName } from "../api/client";
 import type { RoleOut, SessionStateOut, TopicPerformanceOut, UserOut } from "../api/client";
 
 interface SetupViewProps {
@@ -256,7 +257,7 @@ export function SetupView({
                   <div key={s.session_id} className="history-item">
                     <div>
                       <div className="history-title">
-                        {s.role.replace("_", " ")} · {s.difficulty}
+                        {formatRoleName(s.role)} · {s.difficulty}
                       </div>
                       <div className="history-meta">
                         {s.session_status.replaceAll("_", " ")} · {s.questions_answered}/

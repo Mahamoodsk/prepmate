@@ -24,11 +24,13 @@ class Settings:
     llm_api_key: str
     llm_model: str
     questions_seed_path: Path
+    extra_question_seed_paths: tuple[Path, ...] = ()
 
 
 def get_settings() -> Settings:
     raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
     default_db = f"sqlite:///{ROOT_DIR / 'data' / 'prepmate_dev.db'}"
+    processed = ROOT_DIR / "data" / "processed"
     return Settings(
         database_url=os.getenv("DATABASE_URL", default_db),
         jwt_secret_key=os.getenv("JWT_SECRET_KEY", "change-me-in-production-dev-only"),
@@ -38,5 +40,10 @@ def get_settings() -> Settings:
         llm_api_base_url=os.getenv("LLM_API_BASE_URL", "").strip(),
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
         llm_model=os.getenv("LLM_MODEL", "").strip(),
-        questions_seed_path=ROOT_DIR / "data" / "processed" / "questions_ds_v2.jsonl",
+        questions_seed_path=processed / "questions_ds_v2.jsonl",
+        extra_question_seed_paths=(
+            processed / "questions_sde_v1.jsonl",
+            processed / "questions_ai_v1.jsonl",
+            processed / "questions_mle_v1.jsonl",
+        ),
     )

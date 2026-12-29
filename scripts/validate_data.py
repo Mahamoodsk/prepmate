@@ -106,6 +106,7 @@ def print_summary(questions: dict[str, Question], answers: list[LabeledAnswer]) 
     """Print concise dataset distribution stats."""
     q_list = list(questions.values())
     print(f"Questions validated: {len(q_list)}")
+    print("  By role:      ", dict(sorted(Counter(q.role for q in q_list).items())))
     print("  By topic:     ", dict(sorted(Counter(q.topic for q in q_list).items())))
     print("  By difficulty:", dict(sorted(Counter(q.difficulty for q in q_list).items())))
     print("  By source:    ", dict(sorted(Counter(q.source for q in q_list).items())))
@@ -122,7 +123,12 @@ def print_summary(questions: dict[str, Question], answers: list[LabeledAnswer]) 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate PrepMate JSONL datasets.")
-    parser.add_argument("questions", type=Path, help="Path to questions JSONL file.")
+    parser.add_argument(
+        "questions",
+        nargs="+",
+        type=Path,
+        help="Path(s) to questions JSONL file(s).",
+    )
     parser.add_argument(
         "--answers",
         type=Path,
@@ -131,7 +137,26 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    questions, errors = load_questions(args.questions)
+    questions: dict[str, Question] = {}
+    errors: list[str] = []
+    seen_texts: dict[str, str] = {}
+    for q_path in args.questions:
+        loaded, q_errors = load_questions(q_path)
+        errors.extend(q_errors)
+        for qid, q in loaded.items():
+            if qid in questions:
+                errors.append(f"{q_path.name}: Duplicate question_id '{qid}' across files")
+                continue
+            norm = q.question_text.strip().lower()
+            if norm in seen_texts:
+                errors.append(
+                    f"{q_path.name}: Duplicate question_text for '{qid}' "
+                    f"(already used by '{seen_texts[norm]}')"
+                )
+            else:
+                seen_texts[norm] = qid
+            questions[qid] = q
+
     answers: list[LabeledAnswer] = []
     if args.answers is not None:
         answers, ans_errors = load_answers(args.answers, questions)

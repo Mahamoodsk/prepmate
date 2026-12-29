@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { api } from "../api/client";
+import { api, formatRoleName } from "../api/client";
 import type {
   FocusEventResponse,
   PracticeFeedbackOut,
@@ -214,7 +214,7 @@ export function InterviewRoom({ token, user, created, onFinished }: InterviewRoo
       <header className="room-topbar">
         <div className="room-meta-group">
           <span className="room-title">
-            PrepMate · {session.role.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+            PrepMate · {formatRoleName(session.role)}
           </span>
           <span className="room-chip" id="room-timer" aria-label="Time remaining">
             {formatTimer(secondsLeft)}

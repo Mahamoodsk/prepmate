@@ -32,6 +32,12 @@ TurnIntent = Literal[
 ]
 
 SCORE_LEAK_PATTERN = re.compile(r"\b(\d{1,3}\s*/\s*100|\d{1,3}\s+out\s+of\s+100)\b", re.IGNORECASE)
+ROLE_DISPLAY_NAMES: dict[str, str] = {
+    "data_scientist": "Data Scientist",
+    "sde": "Software Development Engineer (SDE)",
+    "ai_engineer": "AI Engineer",
+    "ml_engineer": "Machine Learning Engineer",
+}
 
 
 @dataclass
@@ -124,7 +130,7 @@ class AIInterviewEngine:
         self.llm = llm_provider
 
     def build_greeting(self, state: InterviewState) -> InterviewTurn:
-        role_label = state.role.replace("_", " ").title()
+        role_label = ROLE_DISPLAY_NAMES.get(state.role, state.role.replace("_", " ").title())
         article = "an" if state.difficulty[:1].lower() in "aeiou" else "a"
         text = (
             f"Hello, I'm {state.interviewer_name}, and I'll be conducting your "
@@ -190,9 +196,14 @@ class AIInterviewEngine:
                 f"walk me through the main mechanism behind {topic_label} here?"
             )
         if intent == "follow_up_deepen":
+            context_phrase = (
+                "in a real-world production system?"
+                if state.role == "sde"
+                else "in a real-world system or dataset?"
+            )
             return (
                 f"Thanks, that's clear. Going a step deeper on {topic_label}: "
-                "what trade-offs or failure modes would you watch for in a real-world dataset?"
+                f"what trade-offs or failure modes would you watch for {context_phrase}"
             )
         if next_question is not None:
             next_topic = next_question.topic.replace("_", " ")
@@ -215,9 +226,10 @@ class AIInterviewEngine:
             else "PRACTICE MODE: Keep tone supportive; you may offer one subtle conceptual nudge "
             "without giving away the full answer."
         )
+        role_label = ROLE_DISPLAY_NAMES.get(state.role, state.role.replace("_", " "))
         system_prompt = (
             f"You are {state.interviewer_name}, a professional technical interviewer conducting a "
-            f"{state.role.replace('_', ' ')} interview ({state.difficulty} level). "
+            f"{role_label} interview ({state.difficulty} level). "
             f"Ask ONE concise question at a time (max 2-3 sentences). {mode_rule} "
             'Respond strictly as JSON: {"utterance": "..."}.'
         )

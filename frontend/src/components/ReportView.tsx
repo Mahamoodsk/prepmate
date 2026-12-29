@@ -1,3 +1,4 @@
+import { formatRoleName } from "../api/client";
 import type { SessionReportOut } from "../api/client";
 
 interface ReportViewProps {
@@ -50,8 +51,7 @@ export function ReportView({ report, onBackToSetup, onClearTranscripts }: Report
           <div>
             <div className="section-label">Interview Assessment Report</div>
             <h1 style={{ fontSize: 28, marginBottom: 6 }}>
-              {report.role.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())} ·{" "}
-              {report.difficulty}
+              {formatRoleName(report.role)} · {report.difficulty}
             </h1>
             <p style={{ color: "var(--ink-secondary)", fontSize: 14 }}>
               Status: <strong>{formatStatus(report.session_status)}</strong> · Next

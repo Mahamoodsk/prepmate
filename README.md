@@ -30,12 +30,13 @@ PrepMate simulates realistic one-on-one technical mock interviews while keeping 
 - [x] **Phase 2.3** — React + TypeScript live interview room, debounced 5-warning Focus Mode & assessment dashboard
 - [x] **Stage 3** — Weak-topic history planning, mid-session adaptive difficulty, spoken TTS, transient voice STT endpoint (`faster-whisper` RAM-only / disclosed browser fallback), speaking-pace & pause indicators
 - [x] **Deployment & Migrations** — Alembic schema migrations (`alembic/`), CPU-only `Dockerfile`, `docker-compose.yml` (PostgreSQL 16 + optional full backend profile), `frontend/vercel.json`, and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+- [x] **Multi-Role Question Banks (146 Questions)** — Added validated original question banks for **SDE** (`27`, 9 topics), **AI Engineer** (`33`, 11 topics), and **ML Engineer** (`30`, 10 topics) alongside **Data Scientist** (`56`, 11 topics). See [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 ---
 
 ## Design Principles
 
-* **Data Scientist role first in Stage 1** — deep coverage beats thin coverage across 4 roles. The schema already supports `data_scientist`, `sde`, `ai_engineer`, and `ml_engineer`.
+* **Data Scientist first for Stage 1 ML training, all 4 roles live in the app** — Stage 1 ML calibration prioritized deep DS evaluation first; `data_scientist`, `sde`, `ai_engineer`, and `ml_engineer` all run live end-to-end (`146` total questions).
 * **8 GB RAM friendly** — compact pretrained models (`all-MiniLM-L6-v2` + compact NLI cross-encoder) and small, interpretable tabular regressors.
 * **No data leakage** — train/val/test splits are grouped strictly by `question_id`.
 * **Privacy by design** — no raw audio/video storage, no hidden monitoring, and honest disclosure of browser Focus Mode limits.

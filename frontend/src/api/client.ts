@@ -26,6 +26,20 @@ export interface RoleOut {
   question_count: number;
 }
 
+const ROLE_LABELS: Record<string, string> = {
+  data_scientist: "Data Scientist",
+  sde: "SDE",
+  ai_engineer: "AI Engineer",
+  ml_engineer: "ML Engineer",
+};
+
+export function formatRoleName(role: string): string {
+  return (
+    ROLE_LABELS[role] ??
+    role.replaceAll("_", " ").replace(/\b\w/g, (ch) => ch.toUpperCase())
+  );
+}
+
 export interface SessionStateOut {
   session_id: string;
   role: string;

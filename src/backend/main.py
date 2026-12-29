@@ -64,8 +64,9 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
         Base.metadata.create_all(bind=engine)
+        seed_paths = (cfg.questions_seed_path, *cfg.extra_question_seed_paths)
         with session_factory() as db:
-            seed_roles_and_questions(db, cfg.questions_seed_path)
+            seed_roles_and_questions(db, seed_paths)
         yield
         engine.dispose()
 

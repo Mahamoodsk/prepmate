@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 from sqlalchemy import select
@@ -18,7 +19,9 @@ DEFAULT_ROLES: tuple[tuple[str, str], ...] = (
 )
 
 
-def seed_roles_and_questions(db: Session, questions_jsonl: Path) -> dict[str, int]:
+def seed_roles_and_questions(
+    db: Session, questions_jsonl: Path | Sequence[Path]
+) -> dict[str, int]:
     """Insert missing roles and upsert validated questions idempotently."""
     role_map: dict[str, Role] = {}
     roles_added = 0
@@ -31,10 +34,13 @@ def seed_roles_and_questions(db: Session, questions_jsonl: Path) -> dict[str, in
             roles_added += 1
         role_map[role_name] = existing
 
+    paths = [questions_jsonl] if isinstance(questions_jsonl, Path) else list(questions_jsonl)
     questions_added = 0
     questions_updated = 0
-    if questions_jsonl.exists():
-        for raw_line in questions_jsonl.read_text(encoding="utf-8").splitlines():
+    for q_path in paths:
+        if not q_path.exists():
+            continue
+        for raw_line in q_path.read_text(encoding="utf-8").splitlines():
             line = raw_line.strip()
             if not line:
                 continue
