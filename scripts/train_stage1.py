@@ -14,6 +14,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -34,7 +35,11 @@ if str(ROOT / "scripts") not in sys.path:
 from validate_data import load_answers, load_questions  # noqa: E402
 
 from ml_eval.evaluator import PrepMateEvaluator  # noqa: E402
-from ml_eval.nli import NLIThresholds, classify_concept_from_probs  # noqa: E402
+from ml_eval.nli import (  # noqa: E402
+    NLIThresholds,
+    classify_concept_from_probs,
+    select_concept_from_clauses,
+)
 from ml_eval.schemas import LabeledAnswer, Question  # noqa: E402
 from ml_eval.scoring import (  # noqa: E402
     FULL_SCORE_FEATURES,
@@ -69,13 +74,18 @@ def apply_thresholds_to_row(
 ) -> tuple[list[dict[str, Any]], dict[str, float]]:
     items: list[dict[str, Any]] = []
     for c_raw in feat_row["concepts"]:
-        status = classify_concept_from_probs(
-            entailment_prob=c_raw["entailment_prob"],
-            contradiction_prob=c_raw["contradiction_prob"],
-            max_sim=c_raw["max_sim"],
-            thresholds=th,
-        )
-        items.append({**c_raw, "status": status})
+        clause_nli = c_raw.get("clause_nli")
+        if clause_nli:
+            sel = select_concept_from_clauses(clause_nli, c_raw["max_sim"], th)
+            items.append({**c_raw, **sel})
+        else:
+            status = classify_concept_from_probs(
+                entailment_prob=c_raw["entailment_prob"],
+                contradiction_prob=c_raw["contradiction_prob"],
+                max_sim=c_raw["max_sim"],
+                thresholds=th,
+            )
+            items.append({**c_raw, "status": status})
     agg = compute_concept_aggregates(q, items)
     return items, agg
 
@@ -87,7 +97,7 @@ def concept_metrics(
     th: NLIThresholds,
 ) -> dict[str, Any]:
     y_t, y_p = [], []
-    contra_t, contra_c = 0, 0
+    contra_t, contra_c, contra_pred = 0, 0, 0
     for a in answers:
         items, _ = apply_thresholds_to_row(questions[a.question_id], cache_by_id[a.answer_id], th)
         pred_map = {it["concept_id"]: it["status"] for it in items}
@@ -95,10 +105,18 @@ def concept_metrics(
             pred = pred_map[cid]
             y_t.append(truth)
             y_p.append(pred)
+            if pred == "contradicted":
+                contra_pred += 1
             if truth == "contradicted":
                 contra_t += 1
                 if pred == "contradicted":
                     contra_c += 1
+    fp = contra_pred - contra_c
+    non_c = max(len(y_t) - contra_t, 1)
+    prec = contra_c / max(contra_pred, 1)
+    rec = contra_c / max(contra_t, 1)
+    f1_c = (2 * prec * rec) / max(prec + rec, 1e-9)
+    f05_c = (1.25 * prec * rec) / max(0.25 * prec + rec, 1e-9)
     return {
         "macro_f1_4class": round(
             float(f1_score(y_t, y_p, labels=CONCEPT_LABELS, average="macro", zero_division=0)),
@@ -106,7 +124,12 @@ def concept_metrics(
         ),
         "contradicted_total": contra_t,
         "contradicted_caught": contra_c,
-        "contradicted_recall": round(contra_c / max(contra_t, 1), 4),
+        "contradicted_false_positives": fp,
+        "contradicted_precision": round(prec, 4),
+        "contradicted_recall": round(rec, 4),
+        "contradicted_f1": round(f1_c, 4),
+        "contradicted_f05": round(f05_c, 4),
+        "non_contradicted_fpr": round(fp / non_c, 4),
         "confusion_matrix_labels": CONCEPT_LABELS,
         "confusion_matrix": confusion_matrix(y_t, y_p, labels=CONCEPT_LABELS).tolist(),
     }
@@ -116,29 +139,53 @@ def calibrate_nli_thresholds_on_train(
     train_ans: list[LabeledAnswer],
     questions: dict[str, Question],
     cache_by_id: dict[str, dict[str, Any]],
+    mode: str = "legacy",
 ) -> NLIThresholds:
     """Grid-search NLI thresholds strictly on train questions."""
-    best_score = -1.0
+    best_score = -1e9
     best_th = NLIThresholds()
-    for ent_cov in (0.45, 0.55, 0.65, 0.75):
-        for ent_par in (0.15, 0.25, 0.35):
+    if mode == "balanced_f05":
+        ent_covs = (0.45, 0.55)
+        ent_pars = (0.15, 0.25)
+        con_flags = (0.50, 0.65, 0.75, 0.85)
+        con_margins = (0.15, 0.25)
+        min_sim_cons = (0.35, 0.45)
+    else:
+        ent_covs = (0.45, 0.55, 0.65, 0.75)
+        ent_pars = (0.15, 0.25, 0.35)
+        con_flags = (0.35, 0.45, 0.55, 0.65)
+        con_margins = (-0.10,)
+        min_sim_cons = (0.25, 0.35, 0.45)
+
+    for ent_cov in ent_covs:
+        for ent_par in ent_pars:
             if ent_par >= ent_cov:
                 continue
-            for con_flag in (0.35, 0.45, 0.55, 0.65):
-                for min_sim_con in (0.25, 0.35, 0.45):
-                    th = NLIThresholds(
-                        entailment_covered=ent_cov,
-                        entailment_partial=ent_par,
-                        contradiction_flag=con_flag,
-                        min_sim_for_nli_partial=0.52,
-                        min_sim_for_contradiction=min_sim_con,
-                    )
-                    m = concept_metrics(train_ans, questions, cache_by_id, th)
-                    # Optimize balanced 4-class F1 with slight tie-break on contradiction recall
-                    obj = m["macro_f1_4class"] + 0.05 * m["contradicted_recall"]
-                    if obj > best_score:
-                        best_score = obj
-                        best_th = th
+            for con_flag in con_flags:
+                for margin in con_margins:
+                    for min_sim_con in min_sim_cons:
+                        th = NLIThresholds(
+                            entailment_covered=ent_cov,
+                            entailment_partial=ent_par,
+                            contradiction_flag=con_flag,
+                            min_sim_for_nli_partial=0.52,
+                            min_sim_for_contradiction=min_sim_con,
+                            contradiction_margin=margin,
+                            top_k_clauses=3 if mode == "balanced_f05" else 1,
+                            top_k_sim_band=0.20,
+                        )
+                        m = concept_metrics(train_ans, questions, cache_by_id, th)
+                        if mode == "balanced_f05":
+                            obj = (
+                                m["macro_f1_4class"]
+                                + 0.15 * m["contradicted_f05"]
+                                - 0.60 * m["non_contradicted_fpr"]
+                            )
+                        else:
+                            obj = m["macro_f1_4class"] + 0.05 * m["contradicted_recall"]
+                        if obj > best_score:
+                            best_score = obj
+                            best_th = th
     return best_th
 
 
@@ -211,12 +258,36 @@ def align_probs(probs: np.ndarray, classes: list[str]) -> np.ndarray:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Train and calibrate Stage 1 ML engine.")
+    parser.add_argument(
+        "--cache",
+        type=Path,
+        default=ROOT / "experiments" / "feature_cache_v1.json",
+    )
+    parser.add_argument(
+        "--artifact-dir",
+        type=Path,
+        default=ROOT / "artifacts" / "v1",
+    )
+    parser.add_argument(
+        "--report",
+        type=Path,
+        default=ROOT / "experiments" / "stage1_final_report.json",
+    )
+    parser.add_argument("--version", type=str, default="ml_eval-v1.1-starter")
+    parser.add_argument(
+        "--calibration",
+        choices=("legacy", "balanced_f05"),
+        default="legacy",
+    )
+    args = parser.parse_args()
+
     questions, _ = load_questions(ROOT / "data" / "processed" / "questions_ds_v1.jsonl")
     answers, _ = load_answers(
         ROOT / "data" / "processed" / "answers_ds_starter_v1.jsonl", questions
     )
     splits = json.loads((ROOT / "data" / "processed" / "splits_v1.json").read_text())
-    cache_payload = json.loads((ROOT / "experiments" / "feature_cache_v1.json").read_text())
+    cache_payload = json.loads(args.cache.read_text(encoding="utf-8"))
     cache_by_id = {r["answer_id"]: r for r in cache_payload["rows"]}
 
     train_q = set(splits["train_question_ids"])
@@ -230,8 +301,10 @@ def main() -> int:
     gkf = GroupKFold(n_splits=5)
 
     # 1. Calibrate NLI thresholds strictly on train
-    print("Calibrating NLI thresholds strictly on train questions...")
-    best_th = calibrate_nli_thresholds_on_train(train_ans, questions, cache_by_id)
+    print(f"Calibrating NLI thresholds ({args.calibration}) strictly on train questions...")
+    best_th = calibrate_nli_thresholds_on_train(
+        train_ans, questions, cache_by_id, mode=args.calibration
+    )
     default_th = NLIThresholds()
     concept_train_default = concept_metrics(train_ans, questions, cache_by_id, default_th)
     concept_train_cal = concept_metrics(train_ans, questions, cache_by_id, best_th)
@@ -239,7 +312,8 @@ def main() -> int:
     print(f"  Calibrated thresholds: {best_th}")
     print(
         f"  Concept macro-F1 (val): {concept_val_cal['macro_f1_4class']} | "
-        f"contra recall: {concept_val_cal['contradicted_recall']}"
+        f"contra prec/recall: {concept_val_cal['contradicted_precision']}/"
+        f"{concept_val_cal['contradicted_recall']}"
     )
 
     # 2. Phase 1.6 Relevance classifier (GroupKFold CV on train -> select -> eval on val)
@@ -393,14 +467,14 @@ def main() -> int:
         ridge_for_explain, X_sc_va[0], FULL_SCORE_FEATURES
     )[:6]
 
-    # 5. Save artifacts to artifacts/v1/
-    artifact_dir = ROOT / "artifacts" / "v1"
+    # 5. Save artifacts to target artifact directory
+    artifact_dir = args.artifact_dir
     artifact_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump(best_rel_clf, artifact_dir / "relevance_clf.joblib")
     joblib.dump(best_reg, artifact_dir / "score_reg.joblib")
 
     metadata = {
-        "model_version": "ml_eval-v1.1-starter",
+        "model_version": args.version,
         "dataset_note": (
             "Trained on synthetic/noisy_stt seed_draft starter set (256 rows). "
             "Re-train after adding real human answers."
@@ -428,7 +502,7 @@ def main() -> int:
     test_rel_true, test_rel_pred = [], []
     test_score_true, test_score_pred = [], []
     test_c_true, test_c_pred = [], []
-    contra_t_test, contra_c_test = 0, 0
+    contra_t_test, contra_c_test, contra_pred_test = 0, 0, 0
     test_errors: list[dict[str, Any]] = []
     test_pred_map: dict[str, float] = {}
 
@@ -445,6 +519,8 @@ def main() -> int:
             pred_st = p_map[cid]
             test_c_true.append(truth)
             test_c_pred.append(pred_st)
+            if pred_st == "contradicted":
+                contra_pred_test += 1
             if truth == "contradicted":
                 contra_t_test += 1
                 if pred_st == "contradicted":
@@ -480,6 +556,9 @@ def main() -> int:
         ),
         4,
     )
+    test_fp_con = contra_pred_test - contra_c_test
+    test_non_con = max(len(test_c_true) - contra_t_test, 1)
+    test_prec_con = contra_c_test / max(contra_pred_test, 1)
     adv_test_idx = [i for i, a in enumerate(test_ans) if a.archetype == "adversarial_contradiction"]
     adv_test_mae = round(float(np.mean(np.abs(y_sp[adv_test_idx] - y_st[adv_test_idx]))), 2)
     adv_test_mean_pred = round(float(np.mean(y_sp[adv_test_idx])), 2)
@@ -505,6 +584,7 @@ def main() -> int:
             "cpu_latency_ms_p95": cache_payload["latency_cpu_ms_p95"],
         },
         "nli_calibration": {
+            "calibration_mode": args.calibration,
             "default_thresholds": default_th.__dict__,
             "calibrated_thresholds": best_th.__dict__,
             "train_default": concept_train_default,
@@ -547,7 +627,10 @@ def main() -> int:
             "concept_macro_f1_4class": test_concept_f1,
             "contradicted_total": contra_t_test,
             "contradicted_caught": contra_c_test,
+            "contradicted_false_positives": test_fp_con,
+            "contradicted_precision": round(test_prec_con, 4),
             "contradicted_recall": round(contra_c_test / max(contra_t_test, 1), 4),
+            "non_contradicted_fpr": round(test_fp_con / test_non_con, 4),
             "score_metrics": test_score_metrics,
             "adversarial_mean_true": adv_test_mean_true,
             "adversarial_mean_pred": adv_test_mean_pred,
@@ -557,7 +640,8 @@ def main() -> int:
         },
     }
 
-    out_report = ROOT / "experiments" / "stage1_final_report.json"
+    out_report = args.report
+    out_report.parent.mkdir(parents=True, exist_ok=True)
     out_report.write_text(json.dumps(final_report, indent=2) + "\n", encoding="utf-8")
     print(f"\nSaved complete report -> {out_report}")
     print(json.dumps(final_report["phase18_untouched_test_final"], indent=2))

@@ -159,11 +159,12 @@ def diagnose_banks(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run NLI phrasing diagnostic across role banks.")
     parser.add_argument("banks", nargs="*", type=Path, help="Optional JSONL question files.")
+    parser.add_argument("--artifact-dir", type=Path, default=DEFAULT_ARTIFACT_DIR)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT_PATH, help="Output JSON report.")
     args = parser.parse_args()
 
     bank_paths = tuple(args.banks) if args.banks else DEFAULT_BANK_PATHS
-    report = diagnose_banks(bank_paths)
+    report = diagnose_banks(bank_paths, artifact_dir=args.artifact_dir)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
 

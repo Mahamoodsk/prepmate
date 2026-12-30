@@ -32,11 +32,14 @@ DEFAULT_NLI_MODEL = "cross-encoder/nli-roberta-base"
 class NLIThresholds:
     """Calibrated decision thresholds (tuned strictly on train/val, never test)."""
 
-    entailment_covered: float = 0.60
-    entailment_partial: float = 0.25
-    contradiction_flag: float = 0.50
-    min_sim_for_nli_partial: float = 0.50
-    min_sim_for_contradiction: float = 0.30
+    entailment_covered: float = 0.45
+    entailment_partial: float = 0.15
+    contradiction_flag: float = 0.85
+    min_sim_for_nli_partial: float = 0.52
+    min_sim_for_contradiction: float = 0.45
+    contradiction_margin: float = 0.15
+    top_k_clauses: int = 3
+    top_k_sim_band: float = 0.20
 
 
 @lru_cache(maxsize=2)
@@ -81,7 +84,7 @@ def classify_concept_from_probs(
     """
     if (
         contradiction_prob >= thresholds.contradiction_flag
-        and contradiction_prob >= entailment_prob - 0.10
+        and contradiction_prob >= entailment_prob + thresholds.contradiction_margin
         and max_sim >= thresholds.min_sim_for_contradiction
     ):
         return "contradicted"
@@ -89,9 +92,107 @@ def classify_concept_from_probs(
         return "covered"
     if entailment_prob >= thresholds.entailment_partial and max_sim >= 0.30:
         return "partial"
-    if max_sim >= thresholds.min_sim_for_nli_partial and contradiction_prob < 0.35:
+    if max_sim >= thresholds.min_sim_for_nli_partial and contradiction_prob < 0.45:
         return "partial"
     return "missing"
+
+
+def select_concept_from_clauses(
+    clause_scores: list[dict[str, Any]],
+    retrieval_max_sim: float,
+    thresholds: NLIThresholds = NLIThresholds(),
+) -> dict[str, Any]:
+    """Select evidence across bounded top-k atomic clauses without mixing claims across clauses.
+
+    1. Only inspect secondary clauses within `top_k_sim_band` of the highest clause similarity
+       so low-similarity unrelated text cannot override a high-similarity contradiction.
+    2. Prefer any uncontradicted clause in the band that clearly entails (`covered`) to avoid
+       adjacent-contrast traps (e.g., an INNER JOIN sentence ahead of a LEFT JOIN sentence).
+    3. Otherwise evaluate contradiction strictly on the primary aligned clause (`clause_scores[0]`).
+    4. Finally fall back to any uncontradicted partial match or `missing`.
+    """
+    candidates = clause_scores[: max(1, thresholds.top_k_clauses)]
+    primary = candidates[0]
+    best_clause_sim = max(float(cl["sim"]) for cl in candidates)
+    overall_max_sim = max(best_clause_sim, float(retrieval_max_sim))
+
+    close_clauses = [
+        cl
+        for idx, cl in enumerate(candidates)
+        if idx == 0 or float(cl["sim"]) >= best_clause_sim - thresholds.top_k_sim_band
+    ]
+
+    covered = max(
+        (
+            cl
+            for cl in close_clauses
+            if float(cl["entailment"]) >= thresholds.entailment_covered
+            and float(cl["contradiction"]) < thresholds.contradiction_flag
+        ),
+        key=lambda cl: float(cl["entailment"]),
+        default=None,
+    )
+    if covered is not None:
+        return {
+            "status": "covered",
+            "entailment_prob": round(float(covered["entailment"]), 4),
+            "contradiction_prob": round(float(covered["contradiction"]), 4),
+            "max_sim": round(overall_max_sim, 4),
+            "evidence_span": str(covered["text"])[:180],
+        }
+
+    p_ent = float(primary["entailment"])
+    p_con = float(primary["contradiction"])
+    p_sim = max(float(primary["sim"]), float(retrieval_max_sim))
+    if (
+        p_con >= thresholds.contradiction_flag
+        and p_con >= p_ent + thresholds.contradiction_margin
+        and p_sim >= thresholds.min_sim_for_contradiction
+    ):
+        return {
+            "status": "contradicted",
+            "entailment_prob": round(p_ent, 4),
+            "contradiction_prob": round(p_con, 4),
+            "max_sim": round(overall_max_sim, 4),
+            "evidence_span": str(primary["text"])[:180],
+        }
+
+    partial = max(
+        (
+            cl
+            for cl in close_clauses
+            if float(cl["entailment"]) >= thresholds.entailment_partial
+            and max(float(cl["sim"]), float(retrieval_max_sim)) >= 0.30
+            and float(cl["contradiction"]) < thresholds.contradiction_flag
+        ),
+        key=lambda cl: float(cl["entailment"]),
+        default=None,
+    )
+    if partial is not None:
+        return {
+            "status": "partial",
+            "entailment_prob": round(float(partial["entailment"]), 4),
+            "contradiction_prob": round(float(partial["contradiction"]), 4),
+            "max_sim": round(overall_max_sim, 4),
+            "evidence_span": str(partial["text"])[:180],
+        }
+
+    if overall_max_sim >= thresholds.min_sim_for_nli_partial and p_con < 0.45:
+        return {
+            "status": "partial",
+            "entailment_prob": round(p_ent, 4),
+            "contradiction_prob": round(p_con, 4),
+            "max_sim": round(overall_max_sim, 4),
+            "evidence_span": str(primary["text"])[:180],
+        }
+
+    return {
+        "status": "missing",
+        "entailment_prob": round(p_ent, 4),
+        "contradiction_prob": round(p_con, 4),
+        "max_sim": round(overall_max_sim, 4),
+        "evidence_span": str(primary["text"])[:180],
+    }
 
 
 class NLIConceptVerifier:
@@ -135,48 +236,54 @@ class NLIConceptVerifier:
         per_concept_retrieval: list[dict[str, Any]],
         thresholds: NLIThresholds = NLIThresholds(),
     ) -> list[dict[str, Any]]:
-        """Check each expected concept against its single best-matching atomic clause.
-
-        Crucial bug fix from v1.0 error analysis: NEVER mix max(entailment) from one
-        clause with max(contradiction) from a *different* clause (otherwise "lists are
-        mutable" falsely contradicts "tuples are immutable" inside a correct answer).
-        """
+        """Check each concept across up to `top_k_clauses` retrieved atomic clauses."""
         pairs: list[tuple[str, str]] = []
-        chosen_clauses: list[tuple[str, float]] = []
+        grouped_clauses: list[list[tuple[str, float]]] = []
 
         fallback_text = (full_answer_text or "").strip()
+        k = max(1, thresholds.top_k_clauses)
         for concept_text, retrieval in zip(concept_texts, per_concept_retrieval, strict=True):
-            top = retrieval["top_clauses"]
+            top = retrieval["top_clauses"][:k]
             if top:
-                premise = str(top[0]["text"]).strip() or fallback_text
-                sim = float(top[0]["sim"])
+                cands = [
+                    (str(cl["text"]).strip() or fallback_text, float(cl["sim"])) for cl in top
+                ]
             else:
-                premise = fallback_text
-                sim = float(retrieval["max_sim"])
-            pairs.append((premise, concept_text))
-            chosen_clauses.append((premise, sim))
+                cands = [(fallback_text, float(retrieval["max_sim"]))]
+            grouped_clauses.append(cands)
+            for premise, _ in cands:
+                pairs.append((premise, concept_text))
 
         scored = self.score_concept_batches(pairs)
         results: list[dict[str, Any]] = []
-        for row_prob, (premise, sim), retrieval in zip(
-            scored, chosen_clauses, per_concept_retrieval, strict=True
-        ):
-            ent = float(row_prob["entailment"])
-            con = float(row_prob["contradiction"])
-            max_sim = max(sim, float(retrieval["max_sim"]))
-            status = classify_concept_from_probs(
-                entailment_prob=ent,
-                contradiction_prob=con,
-                max_sim=max_sim,
+        pos = 0
+        for cands, retrieval in zip(grouped_clauses, per_concept_retrieval, strict=True):
+            clause_scores: list[dict[str, Any]] = []
+            for premise, sim in cands:
+                prob = scored[pos]
+                pos += 1
+                clause_scores.append(
+                    {
+                        "text": premise,
+                        "sim": round(sim, 4),
+                        "entailment": float(prob["entailment"]),
+                        "contradiction": float(prob["contradiction"]),
+                        "neutral": float(prob["neutral"]),
+                    }
+                )
+            selected = select_concept_from_clauses(
+                clause_scores=clause_scores,
+                retrieval_max_sim=float(retrieval["max_sim"]),
                 thresholds=thresholds,
             )
-            results.append(
+            selected["clause_nli"] = [
                 {
-                    "status": status,
-                    "entailment_prob": round(ent, 4),
-                    "contradiction_prob": round(con, 4),
-                    "max_sim": round(max_sim, 4),
-                    "evidence_span": premise[:180],
+                    "text": cl["text"][:180],
+                    "sim": cl["sim"],
+                    "entailment": cl["entailment"],
+                    "contradiction": cl["contradiction"],
                 }
-            )
+                for cl in clause_scores
+            ]
+            results.append(selected)
         return results

@@ -22,6 +22,7 @@ artifacts/*
 *.sqlite3
 data/raw/*.private.*
 data/annotation/*.private.*
+data/annotation/*.xlsx
 data/annotation/*_completed*.csv
 data/annotation/grading_*.csv
 data/processed/*_private*.jsonl

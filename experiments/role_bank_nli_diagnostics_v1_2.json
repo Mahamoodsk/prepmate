@@ -1,0 +1,208 @@
+{
+  "note": "Diagnostic phrasing/retrieval sanity check using each question's own reference answer, off-topic text, and IDK refusal. NOT a real human accuracy benchmark.",
+  "model_version": "ml_eval-v1.2-nli-ablation",
+  "elapsed_seconds": 101.56,
+  "summary_by_role": {
+    "ai_engineer": {
+      "question_count": 33,
+      "mean_ref_score": 94.42,
+      "min_ref_score": 72.2,
+      "mean_ref_coverage": 0.8187,
+      "min_ref_coverage": 0.3235,
+      "concept_status_counts": {
+        "covered": 66,
+        "partial": 34,
+        "missing": 0,
+        "contradicted": 1
+      },
+      "mean_off_topic_score": 10.24,
+      "mean_idk_score": 3.65,
+      "off_topic_misclassified": 0
+    },
+    "ml_engineer": {
+      "question_count": 30,
+      "mean_ref_score": 95.34,
+      "min_ref_score": 78.2,
+      "mean_ref_coverage": 0.8342,
+      "min_ref_coverage": 0.5,
+      "concept_status_counts": {
+        "covered": 63,
+        "partial": 28,
+        "missing": 1,
+        "contradicted": 0
+      },
+      "mean_off_topic_score": 8.86,
+      "mean_idk_score": 3.34,
+      "off_topic_misclassified": 0
+    },
+    "sde": {
+      "question_count": 27,
+      "mean_ref_score": 98.14,
+      "min_ref_score": 90.7,
+      "mean_ref_coverage": 0.9057,
+      "min_ref_coverage": 0.6667,
+      "concept_status_counts": {
+        "covered": 70,
+        "partial": 17,
+        "missing": 0,
+        "contradicted": 0
+      },
+      "mean_off_topic_score": 9.74,
+      "mean_idk_score": 3.09,
+      "off_topic_misclassified": 0
+    }
+  },
+  "flagged_count": 12,
+  "flagged_questions": [
+    {
+      "question_id": "ai_fund_003",
+      "role": "ai_engineer",
+      "topic": "ai_fundamentals",
+      "ref_score": 86.6,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 6.5,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "ai_nn_001",
+      "role": "ai_engineer",
+      "topic": "neural_networks",
+      "ref_score": 72.2,
+      "ref_coverage": 0.3235,
+      "ref_relevance": "relevant",
+      "problem_concepts": [
+        {
+          "concept_id": "c1",
+          "status": "contradicted",
+          "concept_text": "Convolutions exploit local spatial neighborhoods instead of flattening pixels into unstructured vectors",
+          "entailment_prob": 0.013,
+          "contradiction_prob": 0.8736,
+          "evidence_span": "Dense layers flatten pixels into giant vectors, exploding parameter counts and losing 2D neighborhood structure."
+        }
+      ],
+      "off_topic_score": 8.8,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "ai_llm_002",
+      "role": "ai_engineer",
+      "topic": "llms",
+      "ref_score": 89.7,
+      "ref_coverage": 0.6471,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 6.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "ai_vdb_001",
+      "role": "ai_engineer",
+      "topic": "vector_databases",
+      "ref_score": 79.8,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 5.6,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_py_003",
+      "role": "ml_engineer",
+      "topic": "python",
+      "ref_score": 87.3,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 5.8,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_train_001",
+      "role": "ml_engineer",
+      "topic": "model_training",
+      "ref_score": 93.0,
+      "ref_coverage": 0.7059,
+      "ref_relevance": "relevant",
+      "problem_concepts": [
+        {
+          "concept_id": "c2",
+          "status": "missing",
+          "concept_text": "Tuning repeatedly on the test set leaks performance feedback and invalidates generalization claims",
+          "entailment_prob": 0.0012,
+          "contradiction_prob": 0.7868,
+          "evidence_span": "the untouched test set measures final unbiased generalization."
+        }
+      ],
+      "off_topic_score": 5.6,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_train_002",
+      "role": "ml_engineer",
+      "topic": "model_training",
+      "ref_score": 93.0,
+      "ref_coverage": 0.625,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 8.1,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_dl_001",
+      "role": "ml_engineer",
+      "topic": "deep_learning",
+      "ref_score": 87.1,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 8.9,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_dl_002",
+      "role": "ml_engineer",
+      "topic": "deep_learning",
+      "ref_score": 82.0,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.4,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_dep_002",
+      "role": "ml_engineer",
+      "topic": "model_deployment",
+      "ref_score": 96.3,
+      "ref_coverage": 0.6471,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 6.4,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_dep_003",
+      "role": "ml_engineer",
+      "topic": "model_deployment",
+      "ref_score": 80.7,
+      "ref_coverage": 0.5,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 10.2,
+      "off_topic_relevance": "irrelevant"
+    },
+    {
+      "question_id": "mle_sys_001",
+      "role": "ml_engineer",
+      "topic": "ml_system_design",
+      "ref_score": 91.7,
+      "ref_coverage": 0.6471,
+      "ref_relevance": "relevant",
+      "problem_concepts": [],
+      "off_topic_score": 5.8,
+      "off_topic_relevance": "irrelevant"
+    }
+  ]
+}

@@ -18,8 +18,6 @@ import json
 import statistics
 import sys
 import time
-import xml.etree.ElementTree as ET
-import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -30,6 +28,7 @@ if str(ROOT / "src") not in sys.path:
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
+from human_annotation_kit import read_xlsx_rows  # noqa: E402
 from validate_data import load_questions  # noqa: E402
 
 from ml_eval.evaluator import DEFAULT_ARTIFACT_DIR, PrepMateEvaluator  # noqa: E402
@@ -42,72 +41,6 @@ DEFAULT_QUESTION_FILES = (
     ROOT / "data" / "processed" / "questions_mle_v1.jsonl",
 )
 DEFAULT_OUT_PATH = ROOT / "experiments" / "synthetic_workbook_stress_test.json"
-
-_NS = {
-    "main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
-    "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
-}
-_MAIN_T = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t"
-_REL_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
-
-
-def read_xlsx_rows(xlsx_path: Path) -> dict[str, list[dict[str, str]]]:
-    """Read every worksheet in an .xlsx archive into dict[sheet_name, list[row_dict]]."""
-    sheets: dict[str, list[dict[str, str]]] = {}
-    with zipfile.ZipFile(xlsx_path) as zf:
-        sst: list[str] = []
-        if "xl/sharedStrings.xml" in zf.namelist():
-            sst_root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
-            for si in sst_root.findall("main:si", _NS):
-                sst.append("".join(el.text or "" for el in si.iter(_MAIN_T)))
-
-        wb_root = ET.fromstring(zf.read("xl/workbook.xml"))
-        rels_root = ET.fromstring(zf.read("xl/_rels/workbook.xml.rels"))
-        rel_map = {el.attrib["Id"]: el.attrib["Target"] for el in rels_root}
-
-        for sheet_el in wb_root.findall(".//main:sheet", _NS):
-            title = sheet_el.attrib["name"]
-            rid = sheet_el.attrib[_REL_ID]
-            target = rel_map[rid].lstrip("/")
-            if not target.startswith("xl/"):
-                target = f"xl/{target}"
-            ws_root = ET.fromstring(zf.read(target))
-
-            raw_rows: list[dict[str, str]] = []
-            for row_el in ws_root.findall(".//main:row", _NS):
-                col_vals: dict[str, str] = {}
-                for cell_el in row_el.findall("main:c", _NS):
-                    ref = cell_el.attrib.get("r", "")
-                    col_letters = "".join(ch for ch in ref if ch.isalpha())
-                    cell_type = cell_el.attrib.get("t", "")
-                    val_el = cell_el.find("main:v", _NS)
-                    inline_el = cell_el.find("main:is", _NS)
-                    if cell_type == "s" and val_el is not None and val_el.text:
-                        text = sst[int(val_el.text)]
-                    elif cell_type == "inlineStr" and inline_el is not None:
-                        text = "".join(el.text or "" for el in inline_el.iter(_MAIN_T))
-                    elif val_el is not None and val_el.text is not None:
-                        text = val_el.text
-                    else:
-                        text = ""
-                    if col_letters:
-                        col_vals[col_letters] = text
-                raw_rows.append(col_vals)
-
-            if not raw_rows:
-                sheets[title] = []
-                continue
-
-            header_map = {
-                col: name.strip() for col, name in raw_rows[0].items() if name and name.strip()
-            }
-            parsed_rows: list[dict[str, str]] = []
-            for r in raw_rows[1:]:
-                item = {hdr: r.get(col, "") for col, hdr in header_map.items()}
-                if any(v.strip() for v in item.values()):
-                    parsed_rows.append(item)
-            sheets[title] = parsed_rows
-    return sheets
 
 
 def _load_all_questions(paths: tuple[Path, ...]) -> dict[str, Question]:
@@ -301,10 +234,11 @@ def evaluate_workbook(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate synthetic Data Gate Excel workbook.")
     parser.add_argument("workbook", type=Path, help="Path to filled .xlsx workbook.")
+    parser.add_argument("--artifact-dir", type=Path, default=DEFAULT_ARTIFACT_DIR)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT_PATH, help="Output JSON report.")
     args = parser.parse_args()
 
-    report = evaluate_workbook(args.workbook)
+    report = evaluate_workbook(args.workbook, artifact_dir=args.artifact_dir)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(

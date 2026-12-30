@@ -1,0 +1,493 @@
+{
+  "model_version": "ml_eval-v1.2-nli-ablation",
+  "honesty_notice": "Trained on synthetic/noisy_stt seed_draft starter set (256 rows). Re-train after adding real human answers.",
+  "hardware_metrics": {
+    "peak_rss_mb": 1119.0,
+    "load_time_sec": 8.91,
+    "cpu_latency_ms_p50": 348.4,
+    "cpu_latency_ms_p95": 704.5
+  },
+  "nli_calibration": {
+    "calibration_mode": "balanced_f05",
+    "default_thresholds": {
+      "entailment_covered": 0.45,
+      "entailment_partial": 0.15,
+      "contradiction_flag": 0.85,
+      "min_sim_for_nli_partial": 0.52,
+      "min_sim_for_contradiction": 0.45,
+      "contradiction_margin": 0.15,
+      "top_k_clauses": 3,
+      "top_k_sim_band": 0.2
+    },
+    "calibrated_thresholds": {
+      "entailment_covered": 0.45,
+      "entailment_partial": 0.15,
+      "contradiction_flag": 0.85,
+      "min_sim_for_nli_partial": 0.52,
+      "min_sim_for_contradiction": 0.45,
+      "contradiction_margin": 0.15,
+      "top_k_clauses": 3,
+      "top_k_sim_band": 0.2
+    },
+    "train_default": {
+      "macro_f1_4class": 0.4572,
+      "contradicted_total": 67,
+      "contradicted_caught": 15,
+      "contradicted_false_positives": 20,
+      "contradicted_precision": 0.4286,
+      "contradicted_recall": 0.2239,
+      "contradicted_f1": 0.2941,
+      "contradicted_f05": 0.3623,
+      "non_contradicted_fpr": 0.0381,
+      "confusion_matrix_labels": [
+        "covered",
+        "partial",
+        "missing",
+        "contradicted"
+      ],
+      "confusion_matrix": [
+        [
+          96,
+          98,
+          33,
+          14
+        ],
+        [
+          0,
+          15,
+          18,
+          3
+        ],
+        [
+          1,
+          21,
+          223,
+          3
+        ],
+        [
+          12,
+          27,
+          13,
+          15
+        ]
+      ]
+    },
+    "train_calibrated": {
+      "macro_f1_4class": 0.4572,
+      "contradicted_total": 67,
+      "contradicted_caught": 15,
+      "contradicted_false_positives": 20,
+      "contradicted_precision": 0.4286,
+      "contradicted_recall": 0.2239,
+      "contradicted_f1": 0.2941,
+      "contradicted_f05": 0.3623,
+      "non_contradicted_fpr": 0.0381,
+      "confusion_matrix_labels": [
+        "covered",
+        "partial",
+        "missing",
+        "contradicted"
+      ],
+      "confusion_matrix": [
+        [
+          96,
+          98,
+          33,
+          14
+        ],
+        [
+          0,
+          15,
+          18,
+          3
+        ],
+        [
+          1,
+          21,
+          223,
+          3
+        ],
+        [
+          12,
+          27,
+          13,
+          15
+        ]
+      ]
+    },
+    "val_calibrated": {
+      "macro_f1_4class": 0.4924,
+      "contradicted_total": 14,
+      "contradicted_caught": 7,
+      "contradicted_false_positives": 5,
+      "contradicted_precision": 0.5833,
+      "contradicted_recall": 0.5,
+      "contradicted_f1": 0.5385,
+      "contradicted_f05": 0.5645,
+      "non_contradicted_fpr": 0.041,
+      "confusion_matrix_labels": [
+        "covered",
+        "partial",
+        "missing",
+        "contradicted"
+      ],
+      "confusion_matrix": [
+        [
+          24,
+          25,
+          5,
+          2
+        ],
+        [
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          2,
+          4,
+          55,
+          3
+        ],
+        [
+          1,
+          3,
+          3,
+          7
+        ]
+      ]
+    }
+  },
+  "phase16_relevance": {
+    "selected_model": "logistic_regression",
+    "candidates": {
+      "logistic_regression": {
+        "train_groupkfold_macro_f1": 0.8793,
+        "val_macro_f1": 0.9522,
+        "val_confusion_matrix": [
+          [
+            25,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0
+          ],
+          [
+            0,
+            1,
+            9
+          ]
+        ]
+      },
+      "calibrated_linear_svm": {
+        "train_groupkfold_macro_f1": 0.8603,
+        "val_macro_f1": 1.0,
+        "val_confusion_matrix": [
+          [
+            25,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            10
+          ]
+        ]
+      }
+    },
+    "baseline_val_tfidf_qa_f1": 0.8214
+  },
+  "phase17_scoring_and_ablations": {
+    "selected_model": "ridge",
+    "candidates": {
+      "rubric_formula_nli": {
+        "val": {
+          "mae": 13.55,
+          "rmse": 21.15,
+          "spearman_rho": 0.8875
+        }
+      },
+      "ridge": {
+        "train_groupkfold_cv": {
+          "mae": 14.07,
+          "rmse": 20.43,
+          "spearman_rho": 0.8684
+        },
+        "val": {
+          "mae": 12.19,
+          "rmse": 16.61,
+          "spearman_rho": 0.9049
+        }
+      },
+      "random_forest": {
+        "train_groupkfold_cv": {
+          "mae": 14.11,
+          "rmse": 21.41,
+          "spearman_rho": 0.8729
+        },
+        "val": {
+          "mae": 9.9,
+          "rmse": 14.39,
+          "spearman_rho": 0.9282
+        }
+      },
+      "gradient_boosting": {
+        "train_groupkfold_cv": {
+          "mae": 15.11,
+          "rmse": 22.38,
+          "spearman_rho": 0.8569
+        },
+        "val": {
+          "mae": 12.37,
+          "rmse": 17.23,
+          "spearman_rho": 0.9036
+        }
+      }
+    },
+    "ablation_val": {
+      "baseline_lexical_ridge": {
+        "mae": 19.0,
+        "rmse": 26.74,
+        "spearman_rho": 0.7683
+      },
+      "biencoder_no_nli": {
+        "mae": 15.78,
+        "rmse": 21.4,
+        "spearman_rho": 0.8731
+      },
+      "full_biencoder_plus_nli": {
+        "mae": 12.19,
+        "rmse": 16.61,
+        "spearman_rho": 0.9049
+      },
+      "adv_mae_baseline_ridge": 60.19,
+      "adv_mae_no_nli": 47.91,
+      "adv_mae_full_with_nli": 23.06,
+      "adv_mean_pred_full": 43.06
+    },
+    "learning_curve_val": [
+      {
+        "n_train_questions": 6,
+        "val_mae_mean": 14.55
+      },
+      {
+        "n_train_questions": 11,
+        "val_mae_mean": 13.59
+      },
+      {
+        "n_train_questions": 16,
+        "val_mae_mean": 12.96
+      },
+      {
+        "n_train_questions": 22,
+        "val_mae_mean": 12.19
+      }
+    ],
+    "length_bias_val": {
+      "complete_mean_pred": 92.69,
+      "concise_paraphrase_mean_pred": 77.69
+    },
+    "noisy_stt_val_mean_delta": 12.18,
+    "sample_ridge_feature_contributions_val0": [
+      [
+        "mean_entailment",
+        13.03
+      ],
+      [
+        "weighted_coverage_ratio",
+        10.37
+      ],
+      [
+        "sim_q",
+        8.62
+      ],
+      [
+        "rel_prob_relevant",
+        8.41
+      ],
+      [
+        "mean_nli_margin",
+        8.27
+      ],
+      [
+        "rel_prob_irrelevant",
+        5.56
+      ]
+    ]
+  },
+  "phase18_untouched_test_final": {
+    "n_test_questions": 5,
+    "n_test_rows": 40,
+    "relevance_macro_f1": 0.9201,
+    "relevance_confusion_matrix_labels": [
+      "relevant",
+      "partial",
+      "irrelevant"
+    ],
+    "relevance_confusion_matrix": [
+      [
+        24,
+        1,
+        0
+      ],
+      [
+        0,
+        5,
+        0
+      ],
+      [
+        0,
+        1,
+        9
+      ]
+    ],
+    "concept_macro_f1_4class": 0.5521,
+    "contradicted_total": 15,
+    "contradicted_caught": 6,
+    "contradicted_false_positives": 4,
+    "contradicted_precision": 0.6,
+    "contradicted_recall": 0.4,
+    "non_contradicted_fpr": 0.031,
+    "score_metrics": {
+      "mae": 11.68,
+      "rmse": 17.97,
+      "spearman_rho": 0.9382
+    },
+    "adversarial_mean_true": 20.2,
+    "adversarial_mean_pred": 61.06,
+    "adversarial_mae": 40.86,
+    "noisy_stt_mean_delta": 7.24,
+    "top_10_worst_errors": [
+      {
+        "answer_id": "ds_eval_001_s05",
+        "question_id": "ds_eval_001",
+        "archetype": "adversarial_contradiction",
+        "true_score": 20.0,
+        "pred_score": 75.0,
+        "abs_err": 55.0,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "Precision is TP/(TP+FN) measuring how many true positives we caught, while recall is TP/(T"
+      },
+      {
+        "answer_id": "ds_fe_001_s05",
+        "question_id": "ds_fe_001",
+        "archetype": "adversarial_contradiction",
+        "true_score": 20.0,
+        "pred_score": 71.6,
+        "abs_err": 51.6,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "Tree models like Random Forest and XGBoost break completely without feature scaling, where"
+      },
+      {
+        "answer_id": "ds_eda_001_s05",
+        "question_id": "ds_eda_001",
+        "archetype": "adversarial_contradiction",
+        "true_score": 20.0,
+        "pred_score": 57.8,
+        "abs_err": 37.8,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "Mean imputation is always superior to median when data has extreme skewness and outliers, "
+      },
+      {
+        "answer_id": "ds_eval_001_s03",
+        "question_id": "ds_eval_001",
+        "archetype": "partial",
+        "true_score": 62.0,
+        "pred_score": 25.0,
+        "abs_err": 37.0,
+        "true_rel": "relevant",
+        "pred_rel": "partial",
+        "next_move": "clarify",
+        "snippet": "Precision penalizes false positives while recall penalizes false negatives; recall matters"
+      },
+      {
+        "answer_id": "ds_prob_001_s05",
+        "question_id": "ds_prob_001",
+        "archetype": "adversarial_contradiction",
+        "true_score": 21.0,
+        "pred_score": 55.0,
+        "abs_err": 34.0,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "Two events with positive probability are independent precisely because they are mutually e"
+      },
+      {
+        "answer_id": "ds_py_003_s05",
+        "question_id": "ds_py_003",
+        "archetype": "adversarial_contradiction",
+        "true_score": 20.0,
+        "pred_score": 45.9,
+        "abs_err": 25.9,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "A shallow copy recursively clones every nested object so changing an inner list never touc"
+      },
+      {
+        "answer_id": "ds_py_003_s02",
+        "question_id": "ds_py_003",
+        "archetype": "concise_paraphrase",
+        "true_score": 84.0,
+        "pred_score": 60.8,
+        "abs_err": 23.2,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "Shallow copy only clones the outer shell so inner lists stay linked and edits leak back. D"
+      },
+      {
+        "answer_id": "ds_py_003_s01",
+        "question_id": "ds_py_003",
+        "archetype": "complete",
+        "true_score": 96.0,
+        "pred_score": 74.1,
+        "abs_err": 21.9,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "A shallow copy builds a new outer container but keeps references to the nested objects ins"
+      },
+      {
+        "answer_id": "ds_eda_001_s08",
+        "question_id": "ds_eda_001",
+        "archetype": "noisy_stt_twin",
+        "true_score": 93.0,
+        "pred_score": 74.9,
+        "abs_err": 18.1,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "uh drop tiny missing rows fill skewed numbers with median else mean mode for categories ma"
+      },
+      {
+        "answer_id": "ds_py_003_s08",
+        "question_id": "ds_py_003",
+        "archetype": "noisy_stt_twin",
+        "true_score": 84.0,
+        "pred_score": 70.2,
+        "abs_err": 13.8,
+        "true_rel": "relevant",
+        "pred_rel": "relevant",
+        "next_move": "clarify",
+        "snippet": "like shallow copy only clones the outer shell so um inner lists stay linked and edits leak"
+      }
+    ]
+  }
+}

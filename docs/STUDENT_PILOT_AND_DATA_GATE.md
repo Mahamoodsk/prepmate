@@ -6,9 +6,9 @@ Use this guide to run **Stage 1's Data Gate** (real human answer collection + 60
 
 ---
 
-## Part 1 — Collect Real Human Answers (Candidate-Safe CSVs)
+## Part 1 — Collect Real Human Answers (Google Sheet & Candidate-Safe CSVs)
 
-Share the **candidate-safe** spreadsheets (these omit `reference_answer` and `expected_concepts` so classmates answer naturally without copying):
+Share the **[PrepMate Data Gate Google Sheet](https://docs.google.com/spreadsheets/d/1e83tRbWAh8yV37E3fjefH0UGTyyMLTJKieqkLM-mw9k/edit)** or the standalone **candidate-safe** CSVs (all omit `reference_answer` and `expected_concepts` so classmates answer naturally without copying):
 
 | Role | Questions | Rows (3 per Q) | File |
 | :--- | :---: | :---: | :--- |
@@ -18,10 +18,19 @@ Share the **candidate-safe** spreadsheets (these omit `reference_answer` and `ex
 | **ML Engineer** | `30` | `90` | [`answer_collection_mle.csv`](../data/annotation/answer_collection_mle.csv) |
 
 ### Instructions for Classmates / Contributors
-1. Import a CSV into Google Sheets (or Excel) and assign each contributor an anonymous ID (e.g., `peer_01`, `peer_02` — avoid storing personal emails inside datasets).
+1. Assign each contributor an anonymous ID (e.g., `peer_01`, `peer_02` — avoid storing personal emails inside datasets; `sheet-status` flags email-like IDs automatically).
 2. Ask them to write natural spoken-style technical answers in `candidate_answer` **without** looking up textbook definitions.
 3. Encourage variety: a mix of strong answers, partial/incomplete recollections, and honest *"Not sure / don't remember"* responses on unfamiliar questions.
-4. Export the filled spreadsheet back as `.csv` (for example `data/annotation/answer_collection_ds_completed.csv`).
+4. Check live collection progress anytime or export the workbook directly (no manual CSV copying required):
+
+```bash
+# Option A: Pull directly from the authenticated Google Sheet & check Data Gate milestones
+PYTHONPATH=src python scripts/human_annotation_kit.py pull-sheet
+
+# Option B: Check a manually downloaded Excel workbook or completed CSVs
+PYTHONPATH=src python scripts/human_annotation_kit.py sheet-status \
+  data/annotation/live_data_gate.xlsx
+```
 
 > **Scope tip for a quick 1-week Data Gate:** Start with **Data Scientist first** (`questions_ds_v2.jsonl`) — even `120–160` real human answers across `30–40` DS questions gives a strong real validation/test foundation before repeating for SDE/AI/ML.
 
@@ -30,11 +39,11 @@ Share the **candidate-safe** spreadsheets (these omit `reference_answer` and `ex
 ## Part 2 — Grade Real Answers & Run the 60-Row Blind Peer Check
 
 ### Step 1: Prepare the Grader Sheet (Author Eyes Only)
-Attaches `reference_answer`, `expected_concepts`, and rubric columns strictly to rows where `candidate_answer` is non-empty:
+`prepare-grading` accepts either the multi-tab `.xlsx` export or role CSVs, skips `Instructions`/`Pilot Feedback`, and attaches `reference_answer`, `expected_concepts`, and rubric columns strictly to rows where `candidate_answer` is non-empty:
 
 ```bash
 PYTHONPATH=src python scripts/human_annotation_kit.py prepare-grading \
-  data/annotation/answer_collection_ds_completed.csv \
+  data/annotation/live_data_gate.xlsx \
   --questions data/processed/questions_ds_v2.jsonl \
   --out data/annotation/grading_ds_completed.csv
 ```

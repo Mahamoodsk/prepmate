@@ -15,8 +15,10 @@ from evaluate_synthetic_workbook import _summarize_group, read_xlsx_rows  # noqa
 from export_collection_sheet import export_blind_peer_sheet  # noqa: E402
 from human_annotation_kit import (  # noqa: E402
     convert_grading_csv_to_jsonl,
+    load_collection_rows,
     parse_concept_labels,
     prepare_grading_sheet,
+    summarize_collection_progress,
 )
 from make_splits import create_group_split  # noqa: E402
 from validate_data import load_answers, load_questions  # noqa: E402
@@ -278,5 +280,75 @@ def test_summarize_group_metrics() -> None:
     assert summary["next_move_counts"] == {"advance": 1, "clarify": 1}
     assert summary["rows_with_contradiction_flag"] == 1
     assert summary["total_contradiction_flags"] == 2
+
+
+def test_xlsx_collection_progress_and_prepare_grading(tmp_path: Path) -> None:
+    ns_main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    ns_rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    workbook_xml = (
+        f'<?xml version="1.0" encoding="UTF-8"?>'
+        f'<workbook xmlns="{ns_main}" xmlns:r="{ns_rel}"><sheets>'
+        '<sheet name="Instructions" sheetId="1" r:id="rId1"/>'
+        '<sheet name="Data Scientist" sheetId="2" r:id="rId2"/>'
+        "</sheets></workbook>"
+    )
+    rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+        'Target="worksheets/sheet1.xml"/>'
+        '<Relationship Id="rId2" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+        'Target="worksheets/sheet2.xml"/>'
+        "</Relationships>"
+    )
+    inst_xml = (
+        f'<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="{ns_main}"><sheetData>'
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>candidate_answer</t></is></c></row>'
+        '<row r="2"><c r="A2" t="inlineStr"><is><t>Ignored tab text</t></is></c></row>'
+        "</sheetData></worksheet>"
+    )
+    ds_xml = (
+        f'<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="{ns_main}"><sheetData>'
+        '<row r="1">'
+        '<c r="A1" t="inlineStr"><is><t>question_id</t></is></c>'
+        '<c r="B1" t="inlineStr"><is><t>contributor_id</t></is></c>'
+        '<c r="C1" t="inlineStr"><is><t>candidate_answer</t></is></c>'
+        "</row>"
+        '<row r="2">'
+        '<c r="A2" t="inlineStr"><is><t>ds_py_001</t></is></c>'
+        '<c r="B2" t="inlineStr"><is><t>peer_01</t></is></c>'
+        '<c r="C2" t="inlineStr"><is><t>Lists are mutable while tuples are immutable.</t></is></c>'
+        "</row>"
+        '<row r="3">'
+        '<c r="A3" t="inlineStr"><is><t>ds_py_001</t></is></c>'
+        '<c r="B3" t="inlineStr"><is><t>user@example.com</t></is></c>'
+        '<c r="C3" t="inlineStr"><is><t>   </t></is></c>'
+        "</row>"
+        "</sheetData></worksheet>"
+    )
+    xlsx_path = tmp_path / "gate.xlsx"
+    with zipfile.ZipFile(xlsx_path, "w") as zf:
+        zf.writestr("xl/workbook.xml", workbook_xml)
+        zf.writestr("xl/_rels/workbook.xml.rels", rels_xml)
+        zf.writestr("xl/worksheets/sheet1.xml", inst_xml)
+        zf.writestr("xl/worksheets/sheet2.xml", ds_xml)
+
+    rows = load_collection_rows([xlsx_path])
+    assert len(rows) == 1
+    assert rows[0]["question_id"] == "ds_py_001"
+
+    questions, _ = load_questions(ROOT / "data" / "processed" / "questions_ds_v2.jsonl")
+    summary = summarize_collection_progress([xlsx_path], questions)
+    assert summary["total_filled_rows"] == 1
+    assert summary["by_role"]["data_scientist"]["filled_rows"] == 1
+    assert summary["milestones"]["blind_peer_60_ready"] is False
+
+    out_csv = tmp_path / "grading.csv"
+    count = prepare_grading_sheet([xlsx_path], questions, out_csv)
+    assert count == 1
+    assert out_csv.exists()
+
 
 

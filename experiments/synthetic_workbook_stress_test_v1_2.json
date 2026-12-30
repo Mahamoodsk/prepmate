@@ -1,0 +1,569 @@
+{
+  "note": "Synthetic workbook stress test (AI-generated fluent/prefixed/truncated triplets). NOT real human student validation; does not replace Data Gate.",
+  "source_workbook": "PrepMate_Data_Gate_Humanised_AI_Sample_Answers.xlsx",
+  "model_version": "ml_eval-v1.2-nli-ablation",
+  "total_answers_evaluated": 438,
+  "unique_questions": 146,
+  "elapsed_seconds": 243.68,
+  "summary_by_variant": {
+    "ai_synthetic_01": {
+      "n": 146,
+      "mean_score": 75.28,
+      "median_score": 77.2,
+      "min_score": 15.6,
+      "max_score": 100.0,
+      "mean_coverage": 0.4454,
+      "relevance_counts": {
+        "irrelevant": 3,
+        "relevant": 143
+      },
+      "next_move_counts": {
+        "advance": 1,
+        "clarify": 131,
+        "deepen": 11,
+        "scaffold": 3
+      },
+      "rows_with_contradiction_flag": 13,
+      "total_contradiction_flags": 14
+    },
+    "ai_synthetic_02": {
+      "n": 146,
+      "mean_score": 75.63,
+      "median_score": 77.7,
+      "min_score": 16.2,
+      "max_score": 98.9,
+      "mean_coverage": 0.4481,
+      "relevance_counts": {
+        "irrelevant": 3,
+        "relevant": 143
+      },
+      "next_move_counts": {
+        "advance": 2,
+        "clarify": 130,
+        "deepen": 11,
+        "scaffold": 3
+      },
+      "rows_with_contradiction_flag": 14,
+      "total_contradiction_flags": 14
+    },
+    "ai_synthetic_03": {
+      "n": 146,
+      "mean_score": 71.54,
+      "median_score": 74.7,
+      "min_score": 15.9,
+      "max_score": 96.2,
+      "mean_coverage": 0.3902,
+      "relevance_counts": {
+        "irrelevant": 4,
+        "relevant": 142
+      },
+      "next_move_counts": {
+        "clarify": 139,
+        "deepen": 3,
+        "scaffold": 4
+      },
+      "rows_with_contradiction_flag": 16,
+      "total_contradiction_flags": 18
+    }
+  },
+  "summary_by_role_and_variant": {
+    "ai_engineer": {
+      "ai_synthetic_01": {
+        "n": 33,
+        "mean_score": 71.78,
+        "median_score": 73.9,
+        "min_score": 15.6,
+        "max_score": 96.7,
+        "mean_coverage": 0.3368,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 32
+        },
+        "next_move_counts": {
+          "clarify": 32,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 4,
+        "total_contradiction_flags": 4
+      },
+      "ai_synthetic_02": {
+        "n": 33,
+        "mean_score": 71.95,
+        "median_score": 74.1,
+        "min_score": 16.2,
+        "max_score": 96.5,
+        "mean_coverage": 0.3508,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 32
+        },
+        "next_move_counts": {
+          "clarify": 32,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 4,
+        "total_contradiction_flags": 4
+      },
+      "ai_synthetic_03": {
+        "n": 33,
+        "mean_score": 68.45,
+        "median_score": 70.7,
+        "min_score": 15.9,
+        "max_score": 96.2,
+        "mean_coverage": 0.302,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 32
+        },
+        "next_move_counts": {
+          "clarify": 32,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 4,
+        "total_contradiction_flags": 4
+      }
+    },
+    "data_scientist": {
+      "ai_synthetic_01": {
+        "n": 56,
+        "mean_score": 78.74,
+        "median_score": 80.55,
+        "min_score": 26.5,
+        "max_score": 100.0,
+        "mean_coverage": 0.5498,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 55
+        },
+        "next_move_counts": {
+          "advance": 1,
+          "clarify": 46,
+          "deepen": 8,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 4,
+        "total_contradiction_flags": 4
+      },
+      "ai_synthetic_02": {
+        "n": 56,
+        "mean_score": 78.97,
+        "median_score": 80.5,
+        "min_score": 28.7,
+        "max_score": 98.9,
+        "mean_coverage": 0.5499,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 55
+        },
+        "next_move_counts": {
+          "advance": 1,
+          "clarify": 46,
+          "deepen": 8,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 4,
+        "total_contradiction_flags": 4
+      },
+      "ai_synthetic_03": {
+        "n": 56,
+        "mean_score": 75.11,
+        "median_score": 77.2,
+        "min_score": 24.5,
+        "max_score": 91.8,
+        "mean_coverage": 0.4775,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 55
+        },
+        "next_move_counts": {
+          "clarify": 53,
+          "deepen": 2,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 7,
+        "total_contradiction_flags": 8
+      }
+    },
+    "ml_engineer": {
+      "ai_synthetic_01": {
+        "n": 30,
+        "mean_score": 69.17,
+        "median_score": 74.25,
+        "min_score": 18.6,
+        "max_score": 94.6,
+        "mean_coverage": 0.2875,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 29
+        },
+        "next_move_counts": {
+          "clarify": 29,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 2,
+        "total_contradiction_flags": 3
+      },
+      "ai_synthetic_02": {
+        "n": 30,
+        "mean_score": 69.69,
+        "median_score": 74.8,
+        "min_score": 21.2,
+        "max_score": 93.4,
+        "mean_coverage": 0.2875,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 29
+        },
+        "next_move_counts": {
+          "advance": 1,
+          "clarify": 28,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 3,
+        "total_contradiction_flags": 3
+      },
+      "ai_synthetic_03": {
+        "n": 30,
+        "mean_score": 64.61,
+        "median_score": 69.45,
+        "min_score": 17.8,
+        "max_score": 84.9,
+        "mean_coverage": 0.2425,
+        "relevance_counts": {
+          "irrelevant": 2,
+          "relevant": 28
+        },
+        "next_move_counts": {
+          "clarify": 28,
+          "scaffold": 2
+        },
+        "rows_with_contradiction_flag": 2,
+        "total_contradiction_flags": 3
+      }
+    },
+    "sde": {
+      "ai_synthetic_01": {
+        "n": 27,
+        "mean_score": 79.17,
+        "median_score": 78.0,
+        "min_score": 52.0,
+        "max_score": 96.5,
+        "mean_coverage": 0.5372,
+        "relevance_counts": {
+          "relevant": 27
+        },
+        "next_move_counts": {
+          "clarify": 24,
+          "deepen": 3
+        },
+        "rows_with_contradiction_flag": 3,
+        "total_contradiction_flags": 3
+      },
+      "ai_synthetic_02": {
+        "n": 27,
+        "mean_score": 79.79,
+        "median_score": 81.0,
+        "min_score": 54.3,
+        "max_score": 96.6,
+        "mean_coverage": 0.5344,
+        "relevance_counts": {
+          "relevant": 27
+        },
+        "next_move_counts": {
+          "clarify": 24,
+          "deepen": 3
+        },
+        "rows_with_contradiction_flag": 3,
+        "total_contradiction_flags": 3
+      },
+      "ai_synthetic_03": {
+        "n": 27,
+        "mean_score": 75.63,
+        "median_score": 76.5,
+        "min_score": 52.1,
+        "max_score": 90.2,
+        "mean_coverage": 0.4809,
+        "relevance_counts": {
+          "relevant": 27
+        },
+        "next_move_counts": {
+          "clarify": 26,
+          "deepen": 1
+        },
+        "rows_with_contradiction_flag": 3,
+        "total_contradiction_flags": 3
+      }
+    }
+  },
+  "triplet_diagnostics": {
+    "prefix_invariance_s02_vs_s01": {
+      "pairs": 146,
+      "mean_abs_delta": 1.79,
+      "median_abs_delta": 1.1,
+      "p95_abs_delta": 5.8,
+      "mean_signed_delta": 0.35,
+      "within_5_pts_pct": 93.2,
+      "top_5_prefix_swings": [
+        {
+          "question_id": "ds_nlp_004",
+          "role": "data_scientist",
+          "s01_score": 37.2,
+          "s02_score": 56.2,
+          "delta_s02_minus_s01": 19.0
+        },
+        {
+          "question_id": "mle_py_003",
+          "role": "ml_engineer",
+          "s01_score": 35.3,
+          "s02_score": 53.6,
+          "delta_s02_minus_s01": 18.3
+        },
+        {
+          "question_id": "ai_vdb_001",
+          "role": "ai_engineer",
+          "s01_score": 72.6,
+          "s02_score": 59.2,
+          "delta_s02_minus_s01": -13.4
+        },
+        {
+          "question_id": "mle_train_001",
+          "role": "ml_engineer",
+          "s01_score": 74.1,
+          "s02_score": 61.4,
+          "delta_s02_minus_s01": -12.7
+        },
+        {
+          "question_id": "mle_dl_003",
+          "role": "ml_engineer",
+          "s01_score": 84.5,
+          "s02_score": 75.9,
+          "delta_s02_minus_s01": -8.6
+        }
+      ]
+    },
+    "truncation_sensitivity_s03_vs_s01": {
+      "pairs": 146,
+      "mean_score_drop_s01_minus_s03": 3.73,
+      "s03_lower_than_s01_count": 121,
+      "s03_lower_than_s01_pct": 82.9
+    }
+  },
+  "s01_clean_false_contradiction_count": 13,
+  "s01_clean_false_contradictions": [
+    {
+      "question_id": "ds_dl_004",
+      "role": "data_scientist",
+      "topic": "deep_learning",
+      "score": 70.3,
+      "coverage_ratio": 0.2059,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Too small a learning rate makes training very slow or get stuck",
+          "contradiction_prob": 0.9618,
+          "entailment_prob": 0.0031,
+          "evidence_span": "If the learning rate is too high, training can jump around or diverge"
+        }
+      ]
+    },
+    {
+      "question_id": "ds_eval_005",
+      "role": "data_scientist",
+      "topic": "model_evaluation",
+      "score": 80.8,
+      "coverage_ratio": 0.4524,
+      "flagged_concepts": [
+        {
+          "concept_id": "c4",
+          "concept_text": "Held-out test set provides an unbiased final generalization estimate",
+          "contradiction_prob": 0.8939,
+          "entailment_prob": 0.0267,
+          "evidence_span": "If we repeatedly tune against the test set, it stops being an unbiased final check."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_prob_004",
+      "role": "data_scientist",
+      "topic": "probability",
+      "score": 52.8,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "LLN describes convergence of a point estimate whereas CLT describes the normal shape of its distribution",
+          "contradiction_prob": 0.8837,
+          "entailment_prob": 0.0031,
+          "evidence_span": "The Central Limit Theorem is about the distribution of sample means becoming approximately normal under suitable conditions."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_sql_001",
+      "role": "data_scientist",
+      "topic": "sql",
+      "score": 78.3,
+      "coverage_ratio": 0.625,
+      "flagged_concepts": [
+        {
+          "concept_id": "c3",
+          "concept_text": "Aggregate functions like COUNT or SUM cannot be used directly in WHERE",
+          "contradiction_prob": 0.8559,
+          "entailment_prob": 0.0039,
+          "evidence_span": "HAVING filters groups after GROUP BY and aggregate calculations."
+        }
+      ]
+    },
+    {
+      "question_id": "sde_dsa_001",
+      "role": "sde",
+      "topic": "data_structures_algorithms",
+      "score": 58.9,
+      "coverage_ratio": 0.2,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Arrays use contiguous memory and provide O(1) random access by index",
+          "contradiction_prob": 0.9721,
+          "entailment_prob": 0.0048,
+          "evidence_span": "Arrays store elements contiguously and support constant-time indexed access"
+        }
+      ]
+    },
+    {
+      "question_id": "sde_dbms_002",
+      "role": "sde",
+      "topic": "dbms",
+      "score": 52.0,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Normalization removes duplicate data and prevents insert, update, and delete anomalies",
+          "contradiction_prob": 0.8539,
+          "entailment_prob": 0.0345,
+          "evidence_span": "Normalization organizes tables to reduce duplication and update anomalies"
+        }
+      ]
+    },
+    {
+      "question_id": "sde_oop_002",
+      "role": "sde",
+      "topic": "oop",
+      "score": 65.9,
+      "coverage_ratio": 0.3824,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Deep inheritance creates rigid hierarchies that tightly couple subclasses to base-class changes",
+          "contradiction_prob": 0.9496,
+          "entailment_prob": 0.0013,
+          "evidence_span": "inheritance creates an is-a relationship with a parent class."
+        }
+      ]
+    },
+    {
+      "question_id": "ai_fund_002",
+      "role": "ai_engineer",
+      "topic": "ai_fundamentals",
+      "score": 78.8,
+      "coverage_ratio": 0.4167,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Dijkstra expands strictly by cumulative cost g(n) without a target heuristic",
+          "contradiction_prob": 0.9526,
+          "entailment_prob": 0.0127,
+          "evidence_span": "Dijkstra uses only the cost so far, which is like A* with a zero heuristic."
+        }
+      ]
+    },
+    {
+      "question_id": "ai_dep_001",
+      "role": "ai_engineer",
+      "topic": "model_deployment",
+      "score": 55.4,
+      "coverage_ratio": 0.0312,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Blocking full responses worsen perceived UI latency and risk HTTP gateway timeouts",
+          "contradiction_prob": 0.9887,
+          "entailment_prob": 0.0003,
+          "evidence_span": "of waiting for the entire response, which improves perceived responsiveness."
+        }
+      ]
+    },
+    {
+      "question_id": "ai_nn_001",
+      "role": "ai_engineer",
+      "topic": "neural_networks",
+      "score": 56.7,
+      "coverage_ratio": 0.0294,
+      "flagged_concepts": [
+        {
+          "concept_id": "c3",
+          "concept_text": "Convolutional filters provide translation equivariance and hierarchical feature extraction",
+          "contradiction_prob": 0.9244,
+          "entailment_prob": 0.0081,
+          "evidence_span": "CNNs use local filters and shared weights, which match the spatial structure of images and reduce the number of parameters compared with dense layers."
+        }
+      ]
+    },
+    {
+      "question_id": "ai_nn_002",
+      "role": "ai_engineer",
+      "topic": "neural_networks",
+      "score": 45.4,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Skip connections mitigate vanishing gradients and network degradation in deep architectures",
+          "contradiction_prob": 0.9956,
+          "entailment_prob": 0.0003,
+          "evidence_span": "Residual connections give layers a shortcut path that lets information and gradients pass through deep networks more easily."
+        }
+      ]
+    },
+    {
+      "question_id": "mle_eval_003",
+      "role": "ml_engineer",
+      "topic": "model_evaluation",
+      "score": 55.8,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Shadow deployments score live traffic silently in the background without exposing predictions to users",
+          "contradiction_prob": 0.9977,
+          "entailment_prob": 0.0002,
+          "evidence_span": "A shadow deployment sends production inputs to the new model"
+        }
+      ]
+    },
+    {
+      "question_id": "mle_py_003",
+      "role": "ml_engineer",
+      "topic": "python",
+      "score": 35.3,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Load singleton model weights once and limit worker processes to avoid multiplying RAM",
+          "contradiction_prob": 0.9522,
+          "entailment_prob": 0.001,
+          "evidence_span": "large batches or model weights."
+        },
+        {
+          "concept_id": "c3",
+          "concept_text": "Disable unused pipeline stages, stream batches, or downcast numeric arrays to shrink memory usage",
+          "contradiction_prob": 0.8763,
+          "entailment_prob": 0.001,
+          "evidence_span": "I would profile the service to find whether memory is used by loading the full dataset, copies, large batches or model weights."
+        }
+      ]
+    }
+  ]
+}

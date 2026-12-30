@@ -5,7 +5,11 @@ from __future__ import annotations
 import numpy as np
 
 from ml_eval.baselines import predict_lexical_concept_status
-from ml_eval.nli import NLIThresholds, classify_concept_from_probs
+from ml_eval.nli import (
+    NLIThresholds,
+    classify_concept_from_probs,
+    select_concept_from_clauses,
+)
 from ml_eval.preprocess import preprocess_text
 from ml_eval.schemas import ConceptCoverageItem, ExpectedConcept, Question
 from ml_eval.scoring import (
@@ -41,6 +45,13 @@ def test_clause_splitter_separates_contrastive_claims() -> None:
     assert any("tuples are mutable" in c.lower() for c in clauses)
     assert any("lists are immutable" in c.lower() for c in clauses)
 
+    long_enum = (
+        "ROW_NUMBER gives every row a unique sequential integer, "
+        "RANK leaves gaps after ties, and DENSE_RANK does not leave gaps."
+    )
+    enum_clauses = split_into_clauses(long_enum)
+    assert "RANK leaves gaps after ties" in enum_clauses
+
 
 def test_nli_contradiction_takes_priority_over_partial_or_covered() -> None:
     th = NLIThresholds(
@@ -52,6 +63,54 @@ def test_nli_contradiction_takes_priority_over_partial_or_covered() -> None:
     assert classify_concept_from_probs(0.55, 0.80, 0.65, th) == "contradicted"
     assert classify_concept_from_probs(0.85, 0.05, 0.70, th) == "covered"
     assert classify_concept_from_probs(0.05, 0.05, 0.15, th) == "missing"
+
+
+def test_bounded_topk_select_rescues_close_clause_and_blocks_distant_override() -> None:
+    th = NLIThresholds(
+        entailment_covered=0.45,
+        entailment_partial=0.15,
+        contradiction_flag=0.75,
+        min_sim_for_contradiction=0.35,
+        contradiction_margin=0.15,
+        top_k_clauses=3,
+        top_k_sim_band=0.20,
+    )
+    # Close competitor clause[1] cleanly covers concept despite adjacent-contrast clause[0]
+    adjacent = [
+        {
+            "text": "INNER JOIN keeps matching rows only.",
+            "sim": 0.58,
+            "entailment": 0.01,
+            "contradiction": 0.92,
+        },
+        {
+            "text": "LEFT JOIN keeps all rows from left.",
+            "sim": 0.55,
+            "entailment": 0.97,
+            "contradiction": 0.01,
+        },
+    ]
+    res_cov = select_concept_from_clauses(adjacent, retrieval_max_sim=0.58, thresholds=th)
+    assert res_cov["status"] == "covered"
+    assert "LEFT JOIN" in res_cov["evidence_span"]
+
+    # Low-similarity secondary clause outside sim band must NOT override high-sim contradiction
+    distant = [
+        {
+            "text": "Tuples are mutable lists in Python.",
+            "sim": 0.72,
+            "entailment": 0.01,
+            "contradiction": 0.96,
+        },
+        {
+            "text": "Dictionaries store key value pairs.",
+            "sim": 0.35,
+            "entailment": 0.80,
+            "contradiction": 0.02,
+        },
+    ]
+    res_con = select_concept_from_clauses(distant, retrieval_max_sim=0.72, thresholds=th)
+    assert res_con["status"] == "contradicted"
 
 
 def test_lexical_baseline_never_flags_contradictions() -> None:

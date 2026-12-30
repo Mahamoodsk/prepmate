@@ -11,6 +11,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import resource
 import sys
@@ -44,6 +45,15 @@ def _rss_mb() -> float:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Extract and cache raw ML features for Stage 1.")
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=ROOT / "experiments" / "feature_cache_v1.json",
+        help="Destination JSON feature cache path.",
+    )
+    args = parser.parse_args()
+
     questions, q_err = load_questions(ROOT / "data" / "processed" / "questions_ds_v1.jsonl")
     if q_err:
         print("\n".join(q_err), file=sys.stderr)
@@ -69,7 +79,7 @@ def main() -> int:
     q_preps = {qid: preprocess_text(q.question_text) for qid, q in questions.items()}
     r_preps = {qid: preprocess_text(q.reference_answer) for qid, q in questions.items()}
 
-    raw_thresholds = NLIThresholds(min_sim_for_contradiction=0.0)
+    raw_thresholds = NLIThresholds(min_sim_for_contradiction=0.0, contradiction_margin=-1.0)
     rows: list[dict[str, Any]] = []
     latencies_ms: list[float] = []
 
@@ -94,7 +104,7 @@ def main() -> int:
             per_concept_retrieval=sem["per_concept"],
             thresholds=raw_thresholds,
         )
-        # Store pure raw NLI probabilities + max_sim per concept so thresholds stay tunable later
+        # Store raw NLI probabilities + top-k clause probabilities so thresholds stay tunable.
         concept_raw = [
             {
                 "concept_id": c.id,
@@ -102,6 +112,7 @@ def main() -> int:
                 "contradiction_prob": item["contradiction_prob"],
                 "max_sim": item["max_sim"],
                 "evidence_span": item["evidence_span"],
+                "clause_nli": item.get("clause_nli", []),
             }
             for c, item in zip(q.expected_concepts, nli_raw, strict=True)
         ]
@@ -147,9 +158,9 @@ def main() -> int:
         "latency_cpu_ms_p95": p95,
         "rows": rows,
     }
-    out_path = ROOT / "experiments" / "feature_cache_v1.json"
-    out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"\nSaved {len(rows)} cached feature rows -> {out_path}")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"\nSaved {len(rows)} cached feature rows -> {args.out}")
     print(f"Peak RSS: {payload['peak_rss_mb']} MB | CPU latency p50={p50} ms, p95={p95} ms")
     return 0
 

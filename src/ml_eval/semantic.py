@@ -27,13 +27,46 @@ CLAUSE_SPLIT_PATTERN = re.compile(
 )
 
 
-def split_into_clauses(text: str, min_words: int = 3) -> list[str]:
+CLAUSE_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a", "an", "the", "is", "are", "was", "were", "be", "been", "in", "on", "at",
+        "to", "of", "for", "with", "by", "as", "or", "and", "that", "this", "it",
+        "its", "when", "which", "from", "into", "than", "can", "may", "will",
+    }
+)
+
+
+def _content_tokens(text: str) -> set[str]:
+    return {
+        tok
+        for tok in re.findall(r"[a-z0-9_]+", (text or "").lower())
+        if len(tok) >= 2 and tok not in CLAUSE_STOPWORDS
+    }
+
+
+def split_into_clauses(
+    text: str,
+    min_words: int = 3,
+    include_comma_subclauses: bool = True,
+) -> list[str]:
     """Split an answer into short self-contained clauses for fine-grained NLI."""
     cleaned = re.sub(r"\s+", " ", (text or "").strip())
     if not cleaned:
         return []
     raw_parts = [p.strip(" ,;:-") for p in CLAUSE_SPLIT_PATTERN.split(cleaned)]
-    clauses = [p for p in raw_parts if len(p.split()) >= min_words]
+    clauses: list[str] = []
+    seen: set[str] = set()
+    for p in raw_parts:
+        if len(p.split()) >= min_words and p not in seen:
+            clauses.append(p)
+            seen.add(p)
+        # Preserve atomic slices inside dense comma enumerations (e.g., RANK/DENSE_RANK lists)
+        if include_comma_subclauses and len(p.split()) >= 14 and "," in p:
+            for sub in re.split(r",\s*(?:and\s+)?", p):
+                sub_clean = sub.strip(" ,;:-")
+                if len(sub_clean.split()) >= 4 and sub_clean not in seen:
+                    clauses.append(sub_clean)
+                    seen.add(sub_clean)
     return clauses if clauses else [cleaned]
 
 
@@ -74,6 +107,7 @@ class SemanticSimilarityModel:
         concept_texts: list[str],
         answer_text: str,
         answer_sentences: list[str] | None = None,
+        hybrid_rerank_weight: float = 0.15,
     ) -> dict[str, Any]:
         """Compute Q-A, Ref-A, first-sentence-Q, and per-concept clause retrieval."""
         clauses = split_into_clauses(answer_text)
@@ -100,9 +134,24 @@ class SemanticSimilarityModel:
         if n_c > 0:
             c_clause_sim = cosine_sim_matrix(e_concepts, e_clauses)
             c_full_sim = cosine_sim_matrix(e_concepts, e_a)[:, 0]
+            concept_toks = [_content_tokens(ct) for ct in concept_texts]
+            clause_toks = [_content_tokens(cl) for cl in clauses]
             for idx in range(n_c):
                 row_sims = c_clause_sim[idx]
-                top_order = np.argsort(-row_sims)[: min(3, len(clauses))]
+                c_tok = concept_toks[idx]
+                if hybrid_rerank_weight > 0.0 and c_tok:
+                    rank_scores = np.asarray(
+                        [
+                            float(row_sims[j])
+                            + hybrid_rerank_weight * (len(c_tok & clause_toks[j]) / len(c_tok))
+                            for j in range(len(clauses))
+                        ],
+                        dtype=np.float32,
+                    )
+                else:
+                    rank_scores = row_sims
+                top_order = np.argsort(-rank_scores)[: min(3, len(clauses))]
+                # Keep `sim` strictly raw bi-encoder cosine similarity for downstream ML features.
                 top_clauses = [
                     {"text": clauses[int(j)], "sim": round(float(row_sims[int(j)]), 4)}
                     for j in top_order
