@@ -1,0 +1,768 @@
+{
+  "note": "Synthetic workbook stress test (AI-generated fluent/prefixed/truncated triplets). NOT real human student validation; does not replace Data Gate.",
+  "source_workbook": "PrepMate_Data_Gate_Humanised_AI_Sample_Answers.xlsx",
+  "model_version": "ml_eval-v1.1-starter",
+  "total_answers_evaluated": 438,
+  "unique_questions": 146,
+  "elapsed_seconds": 154.27,
+  "summary_by_variant": {
+    "ai_synthetic_01": {
+      "n": 146,
+      "mean_score": 71.58,
+      "median_score": 70.6,
+      "min_score": 10.9,
+      "max_score": 97.6,
+      "mean_coverage": 0.3663,
+      "relevance_counts": {
+        "irrelevant": 3,
+        "relevant": 143
+      },
+      "next_move_counts": {
+        "advance": 1,
+        "clarify": 136,
+        "deepen": 6,
+        "scaffold": 3
+      },
+      "rows_with_contradiction_flag": 53,
+      "total_contradiction_flags": 57
+    },
+    "ai_synthetic_02": {
+      "n": 146,
+      "mean_score": 71.45,
+      "median_score": 71.0,
+      "min_score": 10.9,
+      "max_score": 97.5,
+      "mean_coverage": 0.3731,
+      "relevance_counts": {
+        "irrelevant": 3,
+        "relevant": 143
+      },
+      "next_move_counts": {
+        "advance": 2,
+        "clarify": 134,
+        "deepen": 7,
+        "scaffold": 3
+      },
+      "rows_with_contradiction_flag": 49,
+      "total_contradiction_flags": 53
+    },
+    "ai_synthetic_03": {
+      "n": 146,
+      "mean_score": 69.46,
+      "median_score": 69.8,
+      "min_score": 11.1,
+      "max_score": 97.6,
+      "mean_coverage": 0.3252,
+      "relevance_counts": {
+        "irrelevant": 3,
+        "relevant": 143
+      },
+      "next_move_counts": {
+        "clarify": 141,
+        "deepen": 2,
+        "scaffold": 3
+      },
+      "rows_with_contradiction_flag": 53,
+      "total_contradiction_flags": 58
+    }
+  },
+  "summary_by_role_and_variant": {
+    "ai_engineer": {
+      "ai_synthetic_01": {
+        "n": 33,
+        "mean_score": 65.62,
+        "median_score": 70.2,
+        "min_score": 10.9,
+        "max_score": 90.0,
+        "mean_coverage": 0.2743,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 32
+        },
+        "next_move_counts": {
+          "clarify": 32,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 14,
+        "total_contradiction_flags": 16
+      },
+      "ai_synthetic_02": {
+        "n": 33,
+        "mean_score": 66.03,
+        "median_score": 70.8,
+        "min_score": 10.9,
+        "max_score": 90.0,
+        "mean_coverage": 0.2796,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 32
+        },
+        "next_move_counts": {
+          "clarify": 32,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 14,
+        "total_contradiction_flags": 16
+      },
+      "ai_synthetic_03": {
+        "n": 33,
+        "mean_score": 63.27,
+        "median_score": 68.6,
+        "min_score": 11.1,
+        "max_score": 90.0,
+        "mean_coverage": 0.2391,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 32
+        },
+        "next_move_counts": {
+          "clarify": 32,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 14,
+        "total_contradiction_flags": 16
+      }
+    },
+    "data_scientist": {
+      "ai_synthetic_01": {
+        "n": 56,
+        "mean_score": 76.93,
+        "median_score": 72.25,
+        "min_score": 23.2,
+        "max_score": 97.6,
+        "mean_coverage": 0.4637,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 55
+        },
+        "next_move_counts": {
+          "advance": 1,
+          "clarify": 50,
+          "deepen": 4,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 18,
+        "total_contradiction_flags": 19
+      },
+      "ai_synthetic_02": {
+        "n": 56,
+        "mean_score": 75.85,
+        "median_score": 72.2,
+        "min_score": 24.0,
+        "max_score": 97.5,
+        "mean_coverage": 0.4523,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 55
+        },
+        "next_move_counts": {
+          "advance": 1,
+          "clarify": 50,
+          "deepen": 4,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 17,
+        "total_contradiction_flags": 18
+      },
+      "ai_synthetic_03": {
+        "n": 56,
+        "mean_score": 75.63,
+        "median_score": 72.6,
+        "min_score": 25.7,
+        "max_score": 97.3,
+        "mean_coverage": 0.4208,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 55
+        },
+        "next_move_counts": {
+          "clarify": 54,
+          "deepen": 1,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 20,
+        "total_contradiction_flags": 22
+      }
+    },
+    "ml_engineer": {
+      "ai_synthetic_01": {
+        "n": 30,
+        "mean_score": 65.42,
+        "median_score": 69.1,
+        "min_score": 11.3,
+        "max_score": 97.4,
+        "mean_coverage": 0.2284,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 29
+        },
+        "next_move_counts": {
+          "clarify": 29,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 10,
+        "total_contradiction_flags": 10
+      },
+      "ai_synthetic_02": {
+        "n": 30,
+        "mean_score": 65.6,
+        "median_score": 69.15,
+        "min_score": 11.3,
+        "max_score": 97.4,
+        "mean_coverage": 0.2405,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 29
+        },
+        "next_move_counts": {
+          "advance": 1,
+          "clarify": 28,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 10,
+        "total_contradiction_flags": 10
+      },
+      "ai_synthetic_03": {
+        "n": 30,
+        "mean_score": 61.84,
+        "median_score": 68.35,
+        "min_score": 11.2,
+        "max_score": 80.8,
+        "mean_coverage": 0.1868,
+        "relevance_counts": {
+          "irrelevant": 1,
+          "relevant": 29
+        },
+        "next_move_counts": {
+          "clarify": 29,
+          "scaffold": 1
+        },
+        "rows_with_contradiction_flag": 9,
+        "total_contradiction_flags": 9
+      }
+    },
+    "sde": {
+      "ai_synthetic_01": {
+        "n": 27,
+        "mean_score": 74.62,
+        "median_score": 70.9,
+        "min_score": 43.3,
+        "max_score": 97.4,
+        "mean_coverage": 0.43,
+        "relevance_counts": {
+          "relevant": 27
+        },
+        "next_move_counts": {
+          "clarify": 25,
+          "deepen": 2
+        },
+        "rows_with_contradiction_flag": 11,
+        "total_contradiction_flags": 12
+      },
+      "ai_synthetic_02": {
+        "n": 27,
+        "mean_score": 75.47,
+        "median_score": 71.1,
+        "min_score": 43.6,
+        "max_score": 97.5,
+        "mean_coverage": 0.4706,
+        "relevance_counts": {
+          "relevant": 27
+        },
+        "next_move_counts": {
+          "clarify": 24,
+          "deepen": 3
+        },
+        "rows_with_contradiction_flag": 8,
+        "total_contradiction_flags": 9
+      },
+      "ai_synthetic_03": {
+        "n": 27,
+        "mean_score": 72.69,
+        "median_score": 71.6,
+        "min_score": 42.3,
+        "max_score": 97.6,
+        "mean_coverage": 0.3861,
+        "relevance_counts": {
+          "relevant": 27
+        },
+        "next_move_counts": {
+          "clarify": 26,
+          "deepen": 1
+        },
+        "rows_with_contradiction_flag": 10,
+        "total_contradiction_flags": 11
+      }
+    }
+  },
+  "triplet_diagnostics": {
+    "prefix_invariance_s02_vs_s01": {
+      "pairs": 146,
+      "mean_abs_delta": 1.92,
+      "median_abs_delta": 0.7,
+      "p95_abs_delta": 9.8,
+      "mean_signed_delta": -0.13,
+      "within_5_pts_pct": 90.4,
+      "top_5_prefix_swings": [
+        {
+          "question_id": "ds_ml_001",
+          "role": "data_scientist",
+          "s01_score": 97.4,
+          "s02_score": 74.9,
+          "delta_s02_minus_s01": -22.5
+        },
+        {
+          "question_id": "ds_nlp_001",
+          "role": "data_scientist",
+          "s01_score": 97.4,
+          "s02_score": 79.9,
+          "delta_s02_minus_s01": -17.5
+        },
+        {
+          "question_id": "sde_lang_001",
+          "role": "sde",
+          "s01_score": 73.0,
+          "s02_score": 89.0,
+          "delta_s02_minus_s01": 16.0
+        },
+        {
+          "question_id": "mle_dl_003",
+          "role": "ml_engineer",
+          "s01_score": 61.5,
+          "s02_score": 76.4,
+          "delta_s02_minus_s01": 14.9
+        },
+        {
+          "question_id": "ds_sql_004",
+          "role": "data_scientist",
+          "s01_score": 85.0,
+          "s02_score": 71.8,
+          "delta_s02_minus_s01": -13.2
+        }
+      ]
+    },
+    "truncation_sensitivity_s03_vs_s01": {
+      "pairs": 146,
+      "mean_score_drop_s01_minus_s03": 2.12,
+      "s03_lower_than_s01_count": 78,
+      "s03_lower_than_s01_pct": 53.4
+    }
+  },
+  "s01_clean_false_contradiction_count": 53,
+  "s01_clean_false_contradictions": [
+    {
+      "question_id": "ds_dl_004",
+      "role": "data_scientist",
+      "topic": "deep_learning",
+      "score": 64.5,
+      "coverage_ratio": 0.2059,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Too small a learning rate makes training very slow or get stuck",
+          "contradiction_prob": 0.9618,
+          "entailment_prob": 0.0031,
+          "evidence_span": "If the learning rate is too high, training can jump around or diverge"
+        }
+      ]
+    },
+    {
+      "question_id": "ds_ml_005",
+      "role": "data_scientist",
+      "topic": "machine_learning",
+      "score": 72.3,
+      "coverage_ratio": 0.1364,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Residuals or errors are independent of one another",
+          "contradiction_prob": 0.7825,
+          "entailment_prob": 0.1184,
+          "evidence_span": "The usual assumptions include a linear relationship in the parameters, independent errors, no perfect multicollinearity, and errors with constant variance."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_eval_002",
+      "role": "data_scientist",
+      "topic": "model_evaluation",
+      "score": 88.2,
+      "coverage_ratio": 0.3333,
+      "flagged_concepts": [
+        {
+          "concept_id": "c3",
+          "concept_text": "PR-AUC ignores true negatives and focuses directly on minority precision and recall",
+          "contradiction_prob": 0.4401,
+          "entailment_prob": 0.0169,
+          "evidence_span": "Precision-recall metrics focus on the positive class and are often more informative when positives are rare"
+        }
+      ]
+    },
+    {
+      "question_id": "ds_eval_003",
+      "role": "data_scientist",
+      "topic": "model_evaluation",
+      "score": 41.5,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Standard k-fold rotates validation across k equal folds drawn from the data",
+          "contradiction_prob": 0.7984,
+          "entailment_prob": 0.0489,
+          "evidence_span": "Standard k-fold splits observations into folds, stratified k-fold also preserves class proportions, and time-series validation respects chronological order."
+        },
+        {
+          "concept_id": "c3",
+          "concept_text": "Time-series CV keeps chronological order to prevent future-to-past data leakage",
+          "contradiction_prob": 0.781,
+          "entailment_prob": 0.0178,
+          "evidence_span": "Random shuffling would leak future information in a time series."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_eval_004",
+      "role": "data_scientist",
+      "topic": "model_evaluation",
+      "score": 70.9,
+      "coverage_ratio": 0.3,
+      "flagged_concepts": [
+        {
+          "concept_id": "c4",
+          "concept_text": "Notes a real R-squared limitation such as rising with irrelevant features, not showing unit error, or hiding poor residuals",
+          "contradiction_prob": 0.6146,
+          "entailment_prob": 0.0058,
+          "evidence_span": "R-squared describes variance explained relative to a baseline"
+        }
+      ]
+    },
+    {
+      "question_id": "ds_eval_005",
+      "role": "data_scientist",
+      "topic": "model_evaluation",
+      "score": 97.4,
+      "coverage_ratio": 0.4524,
+      "flagged_concepts": [
+        {
+          "concept_id": "c4",
+          "concept_text": "Held-out test set provides an unbiased final generalization estimate",
+          "contradiction_prob": 0.8939,
+          "entailment_prob": 0.0267,
+          "evidence_span": "If we repeatedly tune against the test set, it stops being an unbiased final check."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_eval_006",
+      "role": "data_scientist",
+      "topic": "model_evaluation",
+      "score": 71.1,
+      "coverage_ratio": 0.5,
+      "flagged_concepts": [
+        {
+          "concept_id": "c3",
+          "concept_text": "0.5 represents random guessing and 1.0 represents perfect ranking separation",
+          "contradiction_prob": 0.8219,
+          "entailment_prob": 0.0129,
+          "evidence_span": "A value near 1 indicates strong ranking and 0.5 is roughly random ranking."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_nlp_002",
+      "role": "data_scientist",
+      "topic": "nlp_text",
+      "score": 79.6,
+      "coverage_ratio": 0.2353,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Inverse document frequency down-weights words common across many documents",
+          "contradiction_prob": 0.9082,
+          "entailment_prob": 0.0026,
+          "evidence_span": "TF-IDF gives more weight to words that are frequent in a document"
+        }
+      ]
+    },
+    {
+      "question_id": "ds_nlp_004",
+      "role": "data_scientist",
+      "topic": "nlp_text",
+      "score": 31.4,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Embeddings map words into dense vectors where semantically similar words sit close together",
+          "contradiction_prob": 0.6932,
+          "entailment_prob": 0.0298,
+          "evidence_span": "it creates sparse high-dimensional vectors and misses context or word meaning."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_prob_001",
+      "role": "data_scientist",
+      "topic": "probability",
+      "score": 68.9,
+      "coverage_ratio": 0.2941,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Independent events satisfy P(A and B) equals P(A) multiplied by P(B)",
+          "contradiction_prob": 0.6616,
+          "entailment_prob": 0.0549,
+          "evidence_span": "Those are different ideas: if two events are mutually exclusive and both have non-zero probability, they are not independent."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_prob_004",
+      "role": "data_scientist",
+      "topic": "probability",
+      "score": 45.7,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "LLN describes convergence of a point estimate whereas CLT describes the normal shape of its distribution",
+          "contradiction_prob": 0.8837,
+          "entailment_prob": 0.0031,
+          "evidence_span": "The Central Limit Theorem is about the distribution of sample means becoming approximately normal under suitable conditions."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_prob_005",
+      "role": "data_scientist",
+      "topic": "probability",
+      "score": 69.4,
+      "coverage_ratio": 0.15,
+      "flagged_concepts": [
+        {
+          "concept_id": "c3",
+          "concept_text": "Concludes no because 256/499 is less than 1 so the fair coin remains more probable",
+          "contradiction_prob": 0.5222,
+          "entailment_prob": 0.0659,
+          "evidence_span": "only 1/256 for a fair coin, so the evidence strongly shifts the odds."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_py_004",
+      "role": "data_scientist",
+      "topic": "python",
+      "score": 68.6,
+      "coverage_ratio": 0.3571,
+      "flagged_concepts": [
+        {
+          "concept_id": "c4",
+          "concept_text": "Generators are single-pass iterators and do not support random indexing",
+          "contradiction_prob": 0.952,
+          "entailment_prob": 0.0023,
+          "evidence_span": "a generator yields items one at a time when requested."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_sql_001",
+      "role": "data_scientist",
+      "topic": "sql",
+      "score": 88.8,
+      "coverage_ratio": 0.625,
+      "flagged_concepts": [
+        {
+          "concept_id": "c3",
+          "concept_text": "Aggregate functions like COUNT or SUM cannot be used directly in WHERE",
+          "contradiction_prob": 0.8559,
+          "entailment_prob": 0.0039,
+          "evidence_span": "HAVING filters groups after GROUP BY and aggregate calculations."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_sql_002",
+      "role": "data_scientist",
+      "topic": "sql",
+      "score": 96.2,
+      "coverage_ratio": 0.5,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "LEFT JOIN returns all rows from the left table regardless of matches",
+          "contradiction_prob": 0.92,
+          "entailment_prob": 0.0025,
+          "evidence_span": "An INNER JOIN returns only rows with matching keys in both tables."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_sql_003",
+      "role": "data_scientist",
+      "topic": "sql",
+      "score": 61.8,
+      "coverage_ratio": 0.35,
+      "flagged_concepts": [
+        {
+          "concept_id": "c3",
+          "concept_text": "RANK assigns the same rank to ties and leaves gaps in subsequent numbers",
+          "contradiction_prob": 0.9713,
+          "entailment_prob": 0.0166,
+          "evidence_span": "ROW_NUMBER gives every row a unique sequence, RANK leaves gaps after ties, and DENSE_RANK does not leave gaps."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_unsup_003",
+      "role": "data_scientist",
+      "topic": "unsupervised_learning",
+      "score": 69.0,
+      "coverage_ratio": 0.1667,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "DBSCAN defines clusters by density using neighborhood radius (eps) and minimum points",
+          "contradiction_prob": 0.3839,
+          "entailment_prob": 0.1496,
+          "evidence_span": "DBSCAN groups points that have enough nearby neighbours within a chosen radius and marks sparse points as noise."
+        }
+      ]
+    },
+    {
+      "question_id": "ds_unsup_004",
+      "role": "data_scientist",
+      "topic": "unsupervised_learning",
+      "score": 66.9,
+      "coverage_ratio": 0.0556,
+      "flagged_concepts": [
+        {
+          "concept_id": "c3",
+          "concept_text": "Used in PCA, text compression (LSA), noise reduction, or recommender matrix factorization",
+          "contradiction_prob": 0.5635,
+          "entailment_prob": 0.0288,
+          "evidence_span": "In machine learning it is used for dimensionality reduction, low-rank approximation and recommendation systems."
+        }
+      ]
+    },
+    {
+      "question_id": "sde_dsa_001",
+      "role": "sde",
+      "topic": "data_structures_algorithms",
+      "score": 68.0,
+      "coverage_ratio": 0.2,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Arrays use contiguous memory and provide O(1) random access by index",
+          "contradiction_prob": 0.9721,
+          "entailment_prob": 0.0048,
+          "evidence_span": "Arrays store elements contiguously and support constant-time indexed access"
+        }
+      ]
+    },
+    {
+      "question_id": "sde_dbms_002",
+      "role": "sde",
+      "topic": "dbms",
+      "score": 43.3,
+      "coverage_ratio": 0.0,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Normalization removes duplicate data and prevents insert, update, and delete anomalies",
+          "contradiction_prob": 0.8539,
+          "entailment_prob": 0.0345,
+          "evidence_span": "Normalization organizes tables to reduce duplication and update anomalies"
+        },
+        {
+          "concept_id": "c3",
+          "concept_text": "Denormalization adds write complexity and risks inconsistent copies",
+          "contradiction_prob": 0.7936,
+          "entailment_prob": 0.0098,
+          "evidence_span": "Denormalization intentionally duplicates or precomputes data to make reads faster"
+        }
+      ]
+    },
+    {
+      "question_id": "sde_oop_002",
+      "role": "sde",
+      "topic": "oop",
+      "score": 69.1,
+      "coverage_ratio": 0.3824,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "Deep inheritance creates rigid hierarchies that tightly couple subclasses to base-class changes",
+          "contradiction_prob": 0.9496,
+          "entailment_prob": 0.0013,
+          "evidence_span": "inheritance creates an is-a relationship with a parent class."
+        }
+      ]
+    },
+    {
+      "question_id": "sde_os_003",
+      "role": "sde",
+      "topic": "operating_systems",
+      "score": 74.4,
+      "coverage_ratio": 0.2941,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Paging translates virtual pages to physical memory frames via page tables managed by the MMU",
+          "contradiction_prob": 0.9539,
+          "entailment_prob": 0.0097,
+          "evidence_span": "Virtual memory maps process addresses to physical memory through page tables, and the TLB caches recent translations to make lookups faster."
+        }
+      ]
+    },
+    {
+      "question_id": "sde_lang_001",
+      "role": "sde",
+      "topic": "programming_languages",
+      "score": 73.0,
+      "coverage_ratio": 0.1471,
+      "flagged_concepts": [
+        {
+          "concept_id": "c1",
+          "concept_text": "Static typing catches type errors at compile time before execution",
+          "contradiction_prob": 0.3856,
+          "entailment_prob": 0.456,
+          "evidence_span": "Java and C++ catch many type errors before the program runs and often offer strong runtime performance after compilation."
+        }
+      ]
+    },
+    {
+      "question_id": "sde_lang_002",
+      "role": "sde",
+      "topic": "programming_languages",
+      "score": 67.7,
+      "coverage_ratio": 0.3,
+      "flagged_concepts": [
+        {
+          "concept_id": "c4",
+          "concept_text": "RAII releases resources deterministically when an owning object leaves scope",
+          "contradiction_prob": 0.8233,
+          "entailment_prob": 0.0049,
+          "evidence_span": "RAII ties resource lifetime to object lifetime, commonly in C++."
+        }
+      ]
+    },
+    {
+      "question_id": "sde_lang_003",
+      "role": "sde",
+      "topic": "programming_languages",
+      "score": 86.0,
+      "coverage_ratio": 0.3333,
+      "flagged_concepts": [
+        {
+          "concept_id": "c2",
+          "concept_text": "CPU-bound work blocks an event loop and requires multi-core threads or separate processes",
+          "contradiction_prob": 0.6414,
+          "entailment_prob": 0.0029,
+          "evidence_span": "Async event loops are especially useful for many I/O-bound tasks because they switch when operations are waiting."
+        }
+      ]
+    }
+  ]
+}

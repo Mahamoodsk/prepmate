@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import csv
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from compute_agreement import compute_agreement_metrics  # noqa: E402
+from evaluate_synthetic_workbook import _summarize_group, read_xlsx_rows  # noqa: E402
 from export_collection_sheet import export_blind_peer_sheet  # noqa: E402
 from human_annotation_kit import (  # noqa: E402
     convert_grading_csv_to_jsonl,
@@ -156,4 +158,125 @@ def test_human_annotation_kit_roundtrip_all_concept_formats(tmp_path: Path) -> N
     loaded_ans, errs = load_answers(out_jsonl, questions)
     assert errs == []
     assert len(loaded_ans) == 1
+
+
+def _write_minimal_xlsx(
+    xlsx_path: Path, *, with_shared_strings: bool = False
+) -> None:
+    ns_main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    ns_rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    workbook_xml = (
+        f'<?xml version="1.0" encoding="UTF-8"?>'
+        f'<workbook xmlns="{ns_main}" xmlns:r="{ns_rel}">'
+        f'<sheets><sheet name="Data Scientist" sheetId="1" r:id="rId1"/></sheets>'
+        f"</workbook>"
+    )
+    rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+        'Target="worksheets/sheet1.xml"/>'
+        "</Relationships>"
+    )
+    if with_shared_strings:
+        shared_xml = (
+            f'<?xml version="1.0" encoding="UTF-8"?>'
+            f'<sst xmlns="{ns_main}" count="2" uniqueCount="2">'
+            f"<si><t>ds_py_001</t></si><si><t>Shared answer text</t></si>"
+            f"</sst>"
+        )
+        data_row = (
+            '<row r="2">'
+            '<c r="A2" t="s"><v>0</v></c>'
+            '<c r="B2" t="s"><v>1</v></c>'
+            '<c r="C2"><v>42</v></c>'
+            "</row>"
+        )
+    else:
+        shared_xml = ""
+        data_row = (
+            '<row r="2">'
+            '<c r="A2" t="inlineStr"><is><t>ds_py_001</t></is></c>'
+            '<c r="B2" t="inlineStr"><is><t>Inline answer text</t></is></c>'
+            '<c r="C2"><v>42</v></c>'
+            "</row>"
+        )
+    sheet_xml = (
+        f'<?xml version="1.0" encoding="UTF-8"?>'
+        f'<worksheet xmlns="{ns_main}"><sheetData>'
+        '<row r="1">'
+        '<c r="A1" t="inlineStr"><is><t>question_id</t></is></c>'
+        '<c r="B1" t="inlineStr"><is><t>answer_text</t></is></c>'
+        '<c r="C1" t="inlineStr"><is><t>duration_sec</t></is></c>'
+        "</row>"
+        f"{data_row}"
+        '<row r="3"><c r="A3" t="inlineStr"><is><t>   </t></is></c></row>'
+        "</sheetData></worksheet>"
+    )
+    with zipfile.ZipFile(xlsx_path, "w") as zf:
+        zf.writestr("xl/workbook.xml", workbook_xml)
+        zf.writestr("xl/_rels/workbook.xml.rels", rels_xml)
+        zf.writestr("xl/worksheets/sheet1.xml", sheet_xml)
+        if with_shared_strings:
+            zf.writestr("xl/sharedStrings.xml", shared_xml)
+
+
+def test_read_xlsx_rows_inline_and_shared_strings(tmp_path: Path) -> None:
+    inline_xlsx = tmp_path / "inline_only.xlsx"
+    _write_minimal_xlsx(inline_xlsx, with_shared_strings=False)
+    inline_sheets = read_xlsx_rows(inline_xlsx)
+    assert inline_sheets == {
+        "Data Scientist": [
+            {
+                "question_id": "ds_py_001",
+                "answer_text": "Inline answer text",
+                "duration_sec": "42",
+            }
+        ]
+    }
+
+    shared_xlsx = tmp_path / "shared_strings.xlsx"
+    _write_minimal_xlsx(shared_xlsx, with_shared_strings=True)
+    shared_sheets = read_xlsx_rows(shared_xlsx)
+    assert shared_sheets == {
+        "Data Scientist": [
+            {
+                "question_id": "ds_py_001",
+                "answer_text": "Shared answer text",
+                "duration_sec": "42",
+            }
+        ]
+    }
+
+
+def test_summarize_group_metrics() -> None:
+    records = [
+        {
+            "score": 80.0,
+            "coverage_ratio": 1.0,
+            "relevance": "relevant",
+            "next_move": "advance",
+            "flag_count": 0,
+        },
+        {
+            "score": 60.0,
+            "coverage_ratio": 0.5,
+            "relevance": "partial",
+            "next_move": "clarify",
+            "flag_count": 2,
+        },
+    ]
+    summary = _summarize_group(records)
+    assert summary["n"] == 2
+    assert summary["mean_score"] == 70.0
+    assert summary["median_score"] == 70.0
+    assert summary["min_score"] == 60.0
+    assert summary["max_score"] == 80.0
+    assert summary["mean_coverage"] == 0.75
+    assert summary["relevance_counts"] == {"partial": 1, "relevant": 1}
+    assert summary["next_move_counts"] == {"advance": 1, "clarify": 1}
+    assert summary["rows_with_contradiction_flag"] == 1
+    assert summary["total_contradiction_flags"] == 2
+
 
