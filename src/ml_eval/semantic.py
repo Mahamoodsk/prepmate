@@ -22,7 +22,8 @@ DEFAULT_BI_ENCODER = "sentence-transformers/all-MiniLM-L6-v2"
 
 # Gentle clause delimiters that split contrastive claims without shredding short phrases.
 CLAUSE_SPLIT_PATTERN = re.compile(
-    r"(?<=[.!?])\s+|;\s*|\b(?:whereas|while|however|but|instead)\b|(?:\s+--\s+|\s+—\s+)",
+    r"(?<=[.!?])\s+|;\s*|\b(?:whereas|while|however|but|instead(?!\s+of\b))\b"
+    r"|(?:\s+--\s+|\s+—\s+)",
     re.IGNORECASE,
 )
 

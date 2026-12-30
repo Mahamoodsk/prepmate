@@ -351,4 +351,44 @@ def test_xlsx_collection_progress_and_prepare_grading(tmp_path: Path) -> None:
     assert out_csv.exists()
 
 
+def test_synthetic_contributor_blocked_from_human_tag(tmp_path: Path) -> None:
+    import pytest
+
+    questions, _ = load_questions(ROOT / "data" / "processed" / "questions_ds_v1.jsonl")
+    coll_csv = tmp_path / "synthetic_sample.csv"
+    with coll_csv.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(
+            fh,
+            fieldnames=["question_id", "contributor_id", "candidate_answer"],
+        )
+        writer.writeheader()
+        writer.writerow(
+            {
+                "question_id": "ds_py_001",
+                "contributor_id": "ai_synthetic_01",
+                "candidate_answer": "Lists are mutable and tuples are immutable.",
+            }
+        )
+    grading_csv = tmp_path / "grading_syn.csv"
+    prepare_grading_sheet([coll_csv], questions, grading_csv)
+    rows = list(csv.DictReader(grading_csv.open("r", encoding="utf-8")))
+    rows[0]["relevance_label"] = "relevant"
+    rows[0]["concept_labels_json"] = "covered, covered, missing, missing"
+    rows[0]["quality_score"] = "80"
+    with grading_csv.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    with pytest.raises(ValueError, match="ai_synthetic"):
+        convert_grading_csv_to_jsonl(grading_csv, questions, tmp_path / "bad.jsonl")
+
+    syn_items = convert_grading_csv_to_jsonl(
+        grading_csv, questions, tmp_path / "ok_syn.jsonl", source_type="synthetic"
+    )
+    assert len(syn_items) == 1
+    assert syn_items[0].source_type == "synthetic"
+
+
+
 

@@ -50,7 +50,13 @@ if str(ROOT / "scripts") not in sys.path:
 from export_collection_sheet import export_blind_peer_sheet  # noqa: E402
 from validate_data import load_questions  # noqa: E402
 
-from ml_eval.schemas import ConceptStatus, LabeledAnswer, Question, RubricBreakdown  # noqa: E402
+from ml_eval.schemas import (  # noqa: E402
+    ConceptStatus,
+    LabeledAnswer,
+    Question,
+    RubricBreakdown,
+    SourceType,
+)
 
 VALID_STATUSES: frozenset[str] = frozenset({"covered", "partial", "missing", "contradicted"})
 NON_COLLECTION_SHEETS: frozenset[str] = frozenset({"Instructions", "Pilot Feedback"})
@@ -297,8 +303,9 @@ def convert_grading_csv_to_jsonl(
     grading_csv: Path,
     questions: dict[str, Question],
     out_jsonl: Path,
+    source_type: SourceType = "human",
 ) -> list[LabeledAnswer]:
-    """Validate graded human answers and write Pydantic-verified JSONL (`source_type='human'`)."""
+    """Validate graded answers and write Pydantic-verified JSONL (default source_type='human')."""
     items: list[LabeledAnswer] = []
     seen_ids: set[str] = set()
 
@@ -311,6 +318,12 @@ def convert_grading_csv_to_jsonl(
 
             aid = (row.get("answer_id") or "").strip()
             qid = (row.get("question_id") or "").strip()
+            contrib = (row.get("contributor_id") or "").strip()
+            if source_type == "human" and contrib.lower().startswith("ai_synthetic"):
+                raise ValueError(
+                    f"Row {row_num} ({aid}): contributor_id '{contrib}' starts with "
+                    "'ai_synthetic'; refusing to tag AI-generated text as source_type='human'."
+                )
             if qid not in questions:
                 raise ValueError(f"Row {row_num}: Unknown question_id '{qid}'.")
             if aid in seen_ids:
@@ -361,7 +374,7 @@ def convert_grading_csv_to_jsonl(
                 question_id=qid,
                 candidate_answer=answer_text,
                 archetype=archetype,  # type: ignore[arg-type]
-                source_type="human",
+                source_type=source_type,
                 twin_of_id=None,
                 relevance_label=rel_raw,  # type: ignore[arg-type]
                 concept_labels=concepts,
@@ -471,7 +484,7 @@ def main() -> int:
 
     conv = sub.add_parser(
         "to-jsonl",
-        help="Validate graded CSV into human LabeledAnswer JSONL + optional blind peer sheet.",
+        help="Validate graded CSV into LabeledAnswer JSONL + optional blind peer sheet.",
     )
     conv.add_argument("grading_csv", type=Path)
     conv.add_argument("--questions", nargs="+", type=Path, default=list(DEFAULT_QUESTION_BANKS))
@@ -479,6 +492,7 @@ def main() -> int:
     conv.add_argument("--blind-out", type=Path, default=None)
     conv.add_argument("--sample-size", type=int, default=60)
     conv.add_argument("--seed", type=int, default=42)
+    conv.add_argument("--source-type", choices=("human", "synthetic"), default="human")
 
     stat = sub.add_parser(
         "sheet-status",
@@ -524,8 +538,10 @@ def main() -> int:
         print(json.dumps(report, indent=2))
         return 0
 
-    items = convert_grading_csv_to_jsonl(args.grading_csv, questions, args.out)
-    print(f"Validated and wrote {len(items)} human LabeledAnswer row(s) -> {args.out}")
+    items = convert_grading_csv_to_jsonl(
+        args.grading_csv, questions, args.out, source_type=args.source_type
+    )
+    print(f"Validated and wrote {len(items)} {args.source_type} LabeledAnswer row(s) -> {args.out}")
     if args.blind_out is not None and items:
         n_blind = export_blind_peer_sheet(
             questions, items, args.blind_out, sample_size=args.sample_size, seed=args.seed

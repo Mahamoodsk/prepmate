@@ -52,6 +52,12 @@ def test_clause_splitter_separates_contrastive_claims() -> None:
     enum_clauses = split_into_clauses(long_enum)
     assert "RANK leaves gaps after ties" in enum_clauses
 
+    prep_phrase = "Streaming sends tokens early instead of waiting for the entire response."
+    assert split_into_clauses(prep_phrase) == [prep_phrase]
+
+    contrast_instead = "Lists stay fixed in length, instead tuples cannot be resized."
+    assert len(split_into_clauses(contrast_instead)) == 2
+
 
 def test_nli_contradiction_takes_priority_over_partial_or_covered() -> None:
     th = NLIThresholds(
